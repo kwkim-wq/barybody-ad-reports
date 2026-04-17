@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>알수없음 풀 분석</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Apple SD Gothic Neo','Noto Sans KR',sans-serif;background:#f0f2f5;color:#222;line-height:1.75;font-size:13px;}
+  .top-bar{background:#1a252f;color:white;padding:22px 32px;}
+  .top-bar h1{font-size:21px;font-weight:700;}
+  .top-bar .sub{font-size:12px;opacity:.65;margin-top:4px;}
+  .container{max-width:1380px;margin:0 auto;padding:22px 16px;}
+  .verdict{background:#2c3e50;color:white;border-radius:12px;padding:24px 28px;margin-bottom:22px;}
+  .verdict h2{font-size:16px;font-weight:700;margin-bottom:14px;color:#f1c40f;}
+  .verdict-items{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .vi{background:rgba(255,255,255,.08);border-radius:8px;padding:14px 16px;}
+  .vi .num{font-size:28px;font-weight:700;color:#1abc9c;margin-bottom:4px;}
+  .vi .desc{font-size:12px;opacity:.85;line-height:1.7;}
+  .section{background:white;border-radius:10px;padding:22px;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:18px;}
+  .section-title{font-size:15px;font-weight:700;margin-bottom:6px;color:#1a252f;border-left:4px solid #9b59b6;padding-left:10px;}
+  .easy{background:#fffbea;border:1px solid #f1c40f;border-radius:8px;padding:12px 16px;font-size:12.5px;line-height:1.9;margin-bottom:14px;}
+  .easy::before{content:"쉽게 말하면 💡 ";font-weight:700;color:#d68910;}
+  .chart-wrap{position:relative;height:300px;}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  table{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:8px;}
+  th{background:#f5f7fa;padding:7px 9px;text-align:right;font-weight:600;color:#555;border-bottom:2px solid #e0e0e0;white-space:nowrap;}
+  th:first-child{text-align:left;}
+  td{padding:6px 9px;text-align:right;border-bottom:1px solid #f0f0f0;white-space:nowrap;}
+  td:first-child{text-align:left;}
+  tr:hover{background:#fafafa;}
+  .callout{border-radius:8px;padding:12px 16px;font-size:12px;line-height:1.9;margin-top:14px;}
+  .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px;}
+  .kpi{background:white;border-radius:8px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.08);text-align:center;}
+  .kpi .label{font-size:11px;color:#888;margin-bottom:4px;line-height:1.5;}
+  .kpi .value{font-size:26px;font-weight:700;}
+  .kpi .sub{font-size:11px;color:#aaa;margin-top:4px;}
+</style>
+</head>
+<body>
+<div class="top-bar">
+  <h1>알수없음 채널 — 수단방법 가리지 않는 풀 분석</h1>
+  <div class="sub">일별 + 주차별 Pearson 상관 (lag 0~7) · OLS 다중회귀 · 비율분석 · 요일패턴 · 스파이크 해부 · 2026-01-01 ~ 04-14</div>
+</div>
+<div class="container">
+
+<!-- 핵심 결론 먼저 -->
+<div class="verdict">
+  <h2>결론 먼저 — 뭘 알아냈나?</h2>
+  <div class="verdict-items">
+    <div class="vi">
+      <div class="num">약 13%</div>
+      <div class="desc">
+        알수없음은 스마트스토어 전체 매출의 <strong>약 13%</strong>가 항상 발생합니다.<br>
+        광고를 많이 쓰든 적게 쓰든 비율이 거의 변하지 않습니다 (표준편차 ±2.5%).<br>
+        → <strong>어떤 특정 광고가 만드는 게 아니라, 네이버 앱의 구조적 한계 때문에 발생하는 추적 불가 트래픽</strong>입니다.
+      </div>
+    </div>
+    <div class="vi">
+      <div class="num">R² 0.56</div>
+      <div class="desc">
+        수단방법 다 써봤을 때 가장 잘 설명하는 조합은 <strong>검색광고·GFA·애드부스트·메타 클릭수 4개</strong>입니다.<br>
+        R²=0.56 = "56% 설명" — 절반 조금 넘는 수준.<br>
+        → 광고 클릭이 많은 날/주에 알수없음도 높지만, <strong>이건 "둘 다 바쁜 날"이라는 뜻이지 광고가 직접 만드는 것은 아닐 수 있습니다.</strong>
+      </div>
+    </div>
+    <div class="vi">
+      <div class="num">검색광고</div>
+      <div class="desc">
+        채널 중 가장 관련이 있는 건 <strong>검색광고(SA) 클릭수</strong>입니다.<br>
+        검색광고 클릭이 많을수록 알수없음도 높아지는 경향.<br>
+        → 검색광고를 클릭하고 들어온 사람이 <strong>재방문할 때 경로 추적이 끊겨 알수없음으로 기록</strong>되는 것으로 추정됩니다.
+      </div>
+    </div>
+    <div class="vi">
+      <div class="num">메타 ↓비율</div>
+      <div class="desc">
+        메타 광고를 많이 쓸 때 알수없음 <strong>비율이 오히려 낮아집니다</strong>.<br>
+        메타가 늘리는 매출은 추적 가능한 경로(자사몰 전환)로 들어오기 때문.<br>
+        → 메타가 알수없음을 만든다는 가설은 <strong>데이터상 지지되지 않습니다</strong>.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- KPI -->
+<div class="kpi-row">
+  <div class="kpi">
+    <div class="label">알수없음 평균 비율</div>
+    <div class="value" style="color:#9b59b6;">13.07%</div>
+    <div class="sub">SS 전체 매출 대비 · 주차별 평균</div>
+  </div>
+  <div class="kpi">
+    <div class="label">비율 변동폭</div>
+    <div class="value" style="color:#27ae60;">±2.47%</div>
+    <div class="sub">표준편차 · 9.73~16.7% 범위</div>
+  </div>
+  <div class="kpi">
+    <div class="label">최고 설명력 (주차 회귀)</div>
+    <div class="value" style="color:#e67e22;">R²=0.56</div>
+    <div class="sub">클릭 4채널 합산</div>
+  </div>
+  <div class="kpi">
+    <div class="label">최고 단일 상관 (주차)</div>
+    <div class="value" style="font-size:18px;color:#e74c3c;">-0.754</div>
+    <div class="sub">검색광고(SA) 귀인매출</div>
+  </div>
+</div>
+
+<!-- ① 비율 트렌드 -->
+<div class="section">
+  <div class="section-title">① 알수없음이 전체의 몇 %인가? — 주차별 비율 추이</div>
+  <div class="easy">매주 스마트스토어 전체 매출에서 알수없음이 차지하는 비율을 보여줍니다. 이 비율이 일정하면 "어떤 광고를 해도 항상 이만큼은 알수없음으로 빠진다"는 뜻입니다. 비율이 갑자기 뛰는 주가 있으면 그 주에 외부 요인이 있었다는 신호입니다.</div>
+  <div class="chart-wrap"><canvas id="ratioChart"></canvas></div>
+  <div class="callout" style="background:#f5f5f5;border-left:4px solid #9b59b6;">
+    <strong>평균 13.07%, 표준편차 ±2.47%</strong> — 비율이 비교적 안정적입니다.
+    이 말은 알수없음을 특정 광고 하나가 만드는 게 아니라, 스마트스토어 전체 트래픽의 구조적 비율로 항상 발생한다는 뜻입니다.
+  </div>
+</div>
+
+<!-- ② Pearson 상관 -->
+<div class="section">
+  <div class="section-title">② 어떤 채널이 알수없음과 함께 움직이나? — 상관계수</div>
+  <div class="easy">상관계수는 "두 숫자가 같이 올라가고 같이 내려가는 정도"입니다. +1에 가까울수록 같은 방향, -1에 가까울수록 반대 방향, 0에 가까울수록 관계 없음. lag+1은 "오늘 광고 → 내일 알수없음" 식의 시차 반응을 봅니다.</div>
+  <div class="two-col">
+    <div>
+      <strong style="font-size:12px;">일별 분석 (lag 0~7일)</strong>
+      <table><thead><tr><th>항목</th><th>+0일</th><th>+1일</th><th>+2일</th><th>+3일</th><th>+4일</th><th>+5일</th><th>+6일</th><th>+7일</th><th>최고값</th></tr></thead><tbody><tr><td style="font-weight:600;">SS 전체 매출</td><td style="color:#27ae60;font-weight:700;">+0.467</td><td style="color:#e67e22;font-weight:400;">+0.224</td><td style="color:#bbb;font-weight:400;">+0.051</td><td style="color:#bbb;font-weight:400;">-0.090</td><td style="color:#bbb;font-weight:400;">-0.085</td><td style="color:#bbb;font-weight:400;">-0.104</td><td style="color:#bbb;font-weight:400;">-0.092</td><td style="color:#bbb;font-weight:400;">+0.002</td><td style="color:#27ae60;font-weight:700;">+0일 · +0.467<br><small style="font-weight:400">중간 연관</small></td></tr><tr><td style="font-weight:600;">애드부스트 비용</td><td style="color:#bbb;font-weight:400;">-0.006</td><td style="color:#bbb;font-weight:400;">-0.095</td><td style="color:#bbb;font-weight:400;">-0.134</td><td style="color:#bbb;font-weight:400;">-0.139</td><td style="color:#e67e22;font-weight:700;">-0.227</td><td style="color:#bbb;font-weight:400;">-0.135</td><td style="color:#bbb;font-weight:400;">-0.123</td><td style="color:#bbb;font-weight:400;">-0.050</td><td style="color:#e67e22;font-weight:700;">+4일 · -0.227<br><small style="font-weight:400">약한 연관</small></td></tr><tr><td style="font-weight:600;">GFA 노출수</td><td style="color:#bbb;font-weight:400;">+0.113</td><td style="color:#bbb;font-weight:400;">+0.062</td><td style="color:#bbb;font-weight:400;">-0.020</td><td style="color:#bbb;font-weight:400;">+0.065</td><td style="color:#e67e22;font-weight:700;">+0.214</td><td style="color:#bbb;font-weight:400;">+0.104</td><td style="color:#bbb;font-weight:400;">+0.089</td><td style="color:#bbb;font-weight:400;">+0.078</td><td style="color:#e67e22;font-weight:700;">+4일 · +0.214<br><small style="font-weight:400">약한 연관</small></td></tr><tr><td style="font-weight:600;">GFA 귀인매출</td><td style="color:#e67e22;font-weight:700;">+0.202</td><td style="color:#bbb;font-weight:400;">+0.066</td><td style="color:#bbb;font-weight:400;">+0.015</td><td style="color:#bbb;font-weight:400;">+0.007</td><td style="color:#bbb;font-weight:400;">+0.091</td><td style="color:#bbb;font-weight:400;">+0.116</td><td style="color:#bbb;font-weight:400;">+0.032</td><td style="color:#bbb;font-weight:400;">+0.024</td><td style="color:#e67e22;font-weight:700;">+0일 · +0.202<br><small style="font-weight:400">약한 연관</small></td></tr><tr><td style="font-weight:600;">애드부스트 클릭수</td><td style="color:#bbb;font-weight:400;">+0.116</td><td style="color:#bbb;font-weight:400;">+0.067</td><td style="color:#bbb;font-weight:400;">+0.062</td><td style="color:#bbb;font-weight:400;">-0.001</td><td style="color:#bbb;font-weight:400;">-0.009</td><td style="color:#bbb;font-weight:400;">+0.157</td><td style="color:#bbb;font-weight:400;">+0.136</td><td style="color:#bbb;font-weight:700;">+0.185</td><td style="color:#bbb;font-weight:700;">+7일 · +0.185<br><small style="font-weight:400">거의 없음</small></td></tr><tr><td style="font-weight:600;">메타 귀인매출</td><td style="color:#bbb;font-weight:400;">-0.050</td><td style="color:#bbb;font-weight:400;">-0.001</td><td style="color:#bbb;font-weight:400;">-0.018</td><td style="color:#bbb;font-weight:400;">-0.006</td><td style="color:#bbb;font-weight:400;">-0.011</td><td style="color:#bbb;font-weight:400;">-0.049</td><td style="color:#bbb;font-weight:700;">-0.177</td><td style="color:#bbb;font-weight:400;">+0.006</td><td style="color:#bbb;font-weight:700;">+6일 · -0.177<br><small style="font-weight:400">거의 없음</small></td></tr><tr><td style="font-weight:600;">GFA 비용</td><td style="color:#bbb;font-weight:700;">+0.172</td><td style="color:#bbb;font-weight:400;">+0.096</td><td style="color:#bbb;font-weight:400;">-0.013</td><td style="color:#bbb;font-weight:400;">+0.017</td><td style="color:#bbb;font-weight:400;">+0.093</td><td style="color:#bbb;font-weight:400;">+0.032</td><td style="color:#bbb;font-weight:400;">+0.038</td><td style="color:#bbb;font-weight:400;">+0.016</td><td style="color:#bbb;font-weight:700;">+0일 · +0.172<br><small style="font-weight:400">거의 없음</small></td></tr><tr><td style="font-weight:600;">전체 광고비 합계</td><td style="color:#bbb;font-weight:700;">+0.171</td><td style="color:#bbb;font-weight:400;">+0.080</td><td style="color:#bbb;font-weight:400;">-0.005</td><td style="color:#bbb;font-weight:400;">-0.031</td><td style="color:#bbb;font-weight:400;">-0.031</td><td style="color:#bbb;font-weight:400;">-0.024</td><td style="color:#bbb;font-weight:400;">-0.001</td><td style="color:#bbb;font-weight:400;">+0.086</td><td style="color:#bbb;font-weight:700;">+0일 · +0.171<br><small style="font-weight:400">거의 없음</small></td></tr><tr><td style="font-weight:600;">네이버 광고비 합계</td><td style="color:#bbb;font-weight:700;">+0.169</td><td style="color:#bbb;font-weight:400;">+0.068</td><td style="color:#bbb;font-weight:400;">-0.035</td><td style="color:#bbb;font-weight:400;">-0.032</td><td style="color:#bbb;font-weight:400;">-0.038</td><td style="color:#bbb;font-weight:400;">-0.030</td><td style="color:#bbb;font-weight:400;">-0.010</td><td style="color:#bbb;font-weight:400;">+0.021</td><td style="color:#bbb;font-weight:700;">+0일 · +0.169<br><small style="font-weight:400">거의 없음</small></td></tr><tr><td style="font-weight:600;">검색광고 클릭수</td><td style="color:#bbb;font-weight:400;">+0.043</td><td style="color:#bbb;font-weight:400;">+0.087</td><td style="color:#bbb;font-weight:400;">+0.014</td><td style="color:#bbb;font-weight:400;">-0.121</td><td style="color:#bbb;font-weight:700;">-0.166</td><td style="color:#bbb;font-weight:400;">-0.154</td><td style="color:#bbb;font-weight:400;">-0.116</td><td style="color:#bbb;font-weight:400;">-0.057</td><td style="color:#bbb;font-weight:700;">+4일 · -0.166<br><small style="font-weight:400">거의 없음</small></td></tr><tr><td style="font-weight:600;">애드부스트 귀인매출</td><td style="color:#bbb;font-weight:400;">+0.147</td><td style="color:#bbb;font-weight:700;">+0.163</td><td style="color:#bbb;font-weight:400;">+0.043</td><td style="color:#bbb;font-weight:400;">-0.076</td><td style="color:#bbb;font-weight:400;">-0.013</td><td style="color:#bbb;font-weight:400;">-0.110</td><td style="color:#bbb;font-weight:400;">-0.154</td><td style="color:#bbb;font-weight:400;">-0.009</td><td style="color:#bbb;font-weight:700;">+1일 · +0.163<br><small style="font-weight:400">거의 없음</small></td></tr><tr><td style="font-weight:600;">GFA 클릭수</td><td style="color:#bbb;font-weight:700;">+0.149</td><td style="color:#bbb;font-weight:400;">+0.033</td><td style="color:#bbb;font-weight:400;">-0.037</td><td style="color:#bbb;font-weight:400;">+0.006</td><td style="color:#bbb;font-weight:400;">+0.087</td><td style="color:#bbb;font-weight:400;">+0.068</td><td style="color:#bbb;font-weight:400;">+0.060</td><td style="color:#bbb;font-weight:400;">+0.036</td><td style="color:#bbb;font-weight:700;">+0일 · +0.149<br><small style="font-weight:400">거의 없음</small></td></tr><tr><td style="font-weight:600;">검색광고(SA) 귀인매출</td><td style="color:#bbb;font-weight:700;">+0.142</td><td style="color:#bbb;font-weight:400;">+0.096</td><td style="color:#bbb;font-weight:400;">+0.052</td><td style="color:#bbb;font-weight:400;">-0.043</td><td style="color:#bbb;font-weight:400;">-0.040</td><td style="color:#bbb;font-weight:400;">-0.048</td><td style="color:#bbb;font-weight:400;">-0.082</td><td style="color:#bbb;font-weight:400;">-0.067</td><td style="color:#bbb;font-weight:700;">+0일 · +0.142<br><small style="font-weight:400">거의 없음</small></td></tr><tr><td style="font-weight:600;">메타 광고비</td><td style="color:#bbb;font-weight:400;">+0.101</td><td style="color:#bbb;font-weight:400;">+0.060</td><td style="color:#bbb;font-weight:400;">+0.035</td><td style="color:#bbb;font-weight:400;">-0.018</td><td style="color:#bbb;font-weight:400;">-0.010</td><td style="color:#bbb;font-weight:400;">-0.006</td><td style="color:#bbb;font-weight:400;">+0.011</td><td style="color:#bbb;font-weight:700;">+0.132</td><td style="color:#bbb;font-weight:700;">+7일 · +0.132<br><small style="font-weight:400">거의 없음</small></td></tr><tr><td style="font-weight:600;">애드부스트 노출수</td><td style="color:#bbb;font-weight:400;">-0.041</td><td style="color:#bbb;font-weight:400;">-0.046</td><td style="color:#bbb;font-weight:400;">-0.065</td><td style="color:#bbb;font-weight:400;">+0.034</td><td style="color:#bbb;font-weight:400;">-0.015</td><td style="color:#bbb;font-weight:400;">+0.079</td><td style="color:#bbb;font-weight:400;">+0.084</td><td style="color:#bbb;font-weight:700;">+0.125</td><td style="color:#bbb;font-weight:700;">+7일 · +0.125<br><small style="font-weight:400">거의 없음</small></td></tr><tr><td style="font-weight:600;">검색광고(SA) 비용</td><td style="color:#bbb;font-weight:400;">+0.109</td><td style="color:#bbb;font-weight:700;">+0.118</td><td style="color:#bbb;font-weight:400;">+0.114</td><td style="color:#bbb;font-weight:400;">+0.074</td><td style="color:#bbb;font-weight:400;">+0.034</td><td style="color:#bbb;font-weight:400;">+0.042</td><td style="color:#bbb;font-weight:400;">+0.063</td><td style="color:#bbb;font-weight:400;">+0.087</td><td style="color:#bbb;font-weight:700;">+1일 · +0.118<br><small style="font-weight:400">거의 없음</small></td></tr><tr><td style="font-weight:600;">메타 노출수</td><td style="color:#bbb;font-weight:400;">-0.015</td><td style="color:#bbb;font-weight:400;">+0.037</td><td style="color:#bbb;font-weight:400;">+0.003</td><td style="color:#bbb;font-weight:400;">-0.011</td><td style="color:#bbb;font-weight:400;">-0.007</td><td style="color:#bbb;font-weight:400;">+0.005</td><td style="color:#bbb;font-weight:400;">+0.026</td><td style="color:#bbb;font-weight:700;">+0.110</td><td style="color:#bbb;font-weight:700;">+7일 · +0.110<br><small style="font-weight:400">거의 없음</small></td></tr><tr><td style="font-weight:600;">메타 클릭수</td><td style="color:#bbb;font-weight:700;">-0.102</td><td style="color:#bbb;font-weight:400;">-0.050</td><td style="color:#bbb;font-weight:400;">+0.018</td><td style="color:#bbb;font-weight:400;">-0.025</td><td style="color:#bbb;font-weight:400;">-0.020</td><td style="color:#bbb;font-weight:400;">+0.024</td><td style="color:#bbb;font-weight:400;">-0.007</td><td style="color:#bbb;font-weight:400;">+0.045</td><td style="color:#bbb;font-weight:700;">+0일 · -0.102<br><small style="font-weight:400">거의 없음</small></td></tr><tr><td style="font-weight:600;">검색광고 노출수</td><td style="color:#bbb;font-weight:400;">+0.067</td><td style="color:#bbb;font-weight:400;">+0.039</td><td style="color:#bbb;font-weight:400;">-0.014</td><td style="color:#bbb;font-weight:700;">-0.075</td><td style="color:#bbb;font-weight:400;">-0.070</td><td style="color:#bbb;font-weight:400;">-0.068</td><td style="color:#bbb;font-weight:400;">+0.004</td><td style="color:#bbb;font-weight:400;">+0.025</td><td style="color:#bbb;font-weight:700;">+3일 · -0.075<br><small style="font-weight:400">거의 없음</small></td></tr></tbody></table>
+    </div>
+    <div>
+      <strong style="font-size:12px;">주차별 분석 (lag 0~4주)</strong>
+      <table><thead><tr><th>항목</th><th>+0주</th><th>+1주</th><th>+2주</th><th>+3주</th><th>+4주</th><th>최고값</th></tr></thead><tbody><tr><td style="font-weight:600;">검색광고(SA) 귀인매출</td><td style="color:#e67e22;font-weight:400;">+0.320</td><td style="color:#1abc9c;font-weight:700;">-0.754</td><td style="color:#bbb;font-weight:400;">+0.021</td><td style="color:#bbb;font-weight:400;">+0.059</td><td style="color:#bbb;font-weight:400;">+0.001</td><td style="color:#1abc9c;font-weight:700;">+1주 · -0.754<br><small style="font-weight:400">강한 연관</small></td></tr><tr><td style="font-weight:600;">SS 전체 매출</td><td style="color:#1abc9c;font-weight:700;">+0.600</td><td style="color:#27ae60;font-weight:400;">-0.462</td><td style="color:#bbb;font-weight:400;">+0.149</td><td style="color:#bbb;font-weight:400;">+0.134</td><td style="color:#27ae60;font-weight:400;">+0.464</td><td style="color:#1abc9c;font-weight:700;">+0주 · +0.600<br><small style="font-weight:400">강한 연관</small></td></tr><tr><td style="font-weight:600;">메타 귀인매출</td><td style="color:#bbb;font-weight:400;">+0.072</td><td style="color:#bbb;font-weight:400;">+0.151</td><td style="color:#bbb;font-weight:400;">-0.004</td><td style="color:#e67e22;font-weight:400;">+0.264</td><td style="color:#27ae60;font-weight:700;">-0.545</td><td style="color:#27ae60;font-weight:700;">+4주 · -0.545<br><small style="font-weight:400">중간 연관</small></td></tr><tr><td style="font-weight:600;">네이버 광고비 합계</td><td style="color:#27ae60;font-weight:700;">+0.537</td><td style="color:#bbb;font-weight:400;">-0.044</td><td style="color:#bbb;font-weight:400;">+0.110</td><td style="color:#bbb;font-weight:400;">-0.029</td><td style="color:#bbb;font-weight:400;">+0.199</td><td style="color:#27ae60;font-weight:700;">+0주 · +0.537<br><small style="font-weight:400">중간 연관</small></td></tr><tr><td style="font-weight:600;">검색광고 클릭수</td><td style="color:#27ae60;font-weight:400;">+0.410</td><td style="color:#27ae60;font-weight:700;">-0.516</td><td style="color:#bbb;font-weight:400;">+0.088</td><td style="color:#e67e22;font-weight:400;">-0.304</td><td style="color:#27ae60;font-weight:400;">-0.406</td><td style="color:#27ae60;font-weight:700;">+1주 · -0.516<br><small style="font-weight:400">중간 연관</small></td></tr><tr><td style="font-weight:600;">전체 광고비 합계</td><td style="color:#27ae60;font-weight:700;">+0.500</td><td style="color:#bbb;font-weight:400;">+0.049</td><td style="color:#bbb;font-weight:400;">+0.176</td><td style="color:#bbb;font-weight:400;">+0.089</td><td style="color:#bbb;font-weight:400;">+0.036</td><td style="color:#27ae60;font-weight:700;">+0주 · +0.500<br><small style="font-weight:400">중간 연관</small></td></tr><tr><td style="font-weight:600;">애드부스트 노출수</td><td style="color:#e67e22;font-weight:400;">+0.312</td><td style="color:#27ae60;font-weight:700;">+0.497</td><td style="color:#bbb;font-weight:400;">+0.030</td><td style="color:#27ae60;font-weight:400;">-0.455</td><td style="color:#e67e22;font-weight:400;">-0.206</td><td style="color:#27ae60;font-weight:700;">+1주 · +0.497<br><small style="font-weight:400">중간 연관</small></td></tr><tr><td style="font-weight:600;">메타 클릭수</td><td style="color:#bbb;font-weight:400;">+0.089</td><td style="color:#e67e22;font-weight:400;">+0.244</td><td style="color:#e67e22;font-weight:400;">+0.385</td><td style="color:#e67e22;font-weight:400;">+0.335</td><td style="color:#27ae60;font-weight:700;">-0.468</td><td style="color:#27ae60;font-weight:700;">+4주 · -0.468<br><small style="font-weight:400">중간 연관</small></td></tr><tr><td style="font-weight:600;">검색광고(SA) 비용</td><td style="color:#27ae60;font-weight:700;">+0.445</td><td style="color:#e67e22;font-weight:400;">-0.213</td><td style="color:#bbb;font-weight:400;">-0.129</td><td style="color:#27ae60;font-weight:400;">-0.404</td><td style="color:#e67e22;font-weight:400;">-0.245</td><td style="color:#27ae60;font-weight:700;">+0주 · +0.445<br><small style="font-weight:400">중간 연관</small></td></tr><tr><td style="font-weight:600;">애드부스트 귀인매출</td><td style="color:#27ae60;font-weight:700;">+0.440</td><td style="color:#e67e22;font-weight:400;">+0.256</td><td style="color:#e67e22;font-weight:400;">+0.311</td><td style="color:#e67e22;font-weight:400;">+0.275</td><td style="color:#e67e22;font-weight:400;">+0.328</td><td style="color:#27ae60;font-weight:700;">+0주 · +0.440<br><small style="font-weight:400">중간 연관</small></td></tr><tr><td style="font-weight:600;">애드부스트 클릭수</td><td style="color:#e67e22;font-weight:400;">+0.334</td><td style="color:#27ae60;font-weight:700;">+0.406</td><td style="color:#e67e22;font-weight:400;">+0.347</td><td style="color:#bbb;font-weight:400;">+0.138</td><td style="color:#bbb;font-weight:400;">+0.112</td><td style="color:#27ae60;font-weight:700;">+1주 · +0.406<br><small style="font-weight:400">중간 연관</small></td></tr><tr><td style="font-weight:600;">GFA 비용</td><td style="color:#27ae60;font-weight:700;">+0.404</td><td style="color:#bbb;font-weight:400;">-0.046</td><td style="color:#e67e22;font-weight:400;">+0.299</td><td style="color:#e67e22;font-weight:400;">+0.352</td><td style="color:#e67e22;font-weight:400;">+0.278</td><td style="color:#27ae60;font-weight:700;">+0주 · +0.404<br><small style="font-weight:400">중간 연관</small></td></tr><tr><td style="font-weight:600;">GFA 클릭수</td><td style="color:#e67e22;font-weight:400;">+0.341</td><td style="color:#bbb;font-weight:400;">+0.160</td><td style="color:#27ae60;font-weight:700;">+0.401</td><td style="color:#e67e22;font-weight:400;">+0.353</td><td style="color:#bbb;font-weight:400;">+0.139</td><td style="color:#27ae60;font-weight:700;">+2주 · +0.401<br><small style="font-weight:400">중간 연관</small></td></tr><tr><td style="font-weight:600;">GFA 노출수</td><td style="color:#e67e22;font-weight:400;">+0.249</td><td style="color:#e67e22;font-weight:400;">+0.255</td><td style="color:#e67e22;font-weight:700;">+0.393</td><td style="color:#e67e22;font-weight:400;">+0.324</td><td style="color:#bbb;font-weight:400;">+0.033</td><td style="color:#e67e22;font-weight:700;">+2주 · +0.393<br><small style="font-weight:400">약한 연관</small></td></tr><tr><td style="font-weight:600;">검색광고 노출수</td><td style="color:#bbb;font-weight:400;">+0.067</td><td style="color:#e67e22;font-weight:400;">-0.301</td><td style="color:#e67e22;font-weight:400;">-0.207</td><td style="color:#e67e22;font-weight:700;">-0.392</td><td style="color:#e67e22;font-weight:400;">-0.371</td><td style="color:#e67e22;font-weight:700;">+3주 · -0.392<br><small style="font-weight:400">약한 연관</small></td></tr><tr><td style="font-weight:600;">GFA 귀인매출</td><td style="color:#e67e22;font-weight:700;">+0.333</td><td style="color:#bbb;font-weight:400;">+0.037</td><td style="color:#e67e22;font-weight:400;">+0.270</td><td style="color:#e67e22;font-weight:400;">+0.324</td><td style="color:#e67e22;font-weight:400;">+0.294</td><td style="color:#e67e22;font-weight:700;">+0주 · +0.333<br><small style="font-weight:400">약한 연관</small></td></tr><tr><td style="font-weight:600;">메타 광고비</td><td style="color:#e67e22;font-weight:700;">+0.309</td><td style="color:#bbb;font-weight:400;">+0.155</td><td style="color:#e67e22;font-weight:400;">+0.201</td><td style="color:#e67e22;font-weight:400;">+0.215</td><td style="color:#bbb;font-weight:400;">-0.180</td><td style="color:#e67e22;font-weight:700;">+0주 · +0.309<br><small style="font-weight:400">약한 연관</small></td></tr><tr><td style="font-weight:600;">메타 노출수</td><td style="color:#bbb;font-weight:400;">+0.184</td><td style="color:#bbb;font-weight:400;">+0.127</td><td style="color:#e67e22;font-weight:400;">+0.250</td><td style="color:#bbb;font-weight:400;">+0.197</td><td style="color:#e67e22;font-weight:700;">-0.309</td><td style="color:#e67e22;font-weight:700;">+4주 · -0.309<br><small style="font-weight:400">약한 연관</small></td></tr><tr><td style="font-weight:600;">애드부스트 비용</td><td style="color:#e67e22;font-weight:700;">+0.306</td><td style="color:#e67e22;font-weight:400;">+0.205</td><td style="color:#bbb;font-weight:400;">-0.107</td><td style="color:#e67e22;font-weight:400;">-0.275</td><td style="color:#bbb;font-weight:400;">+0.146</td><td style="color:#e67e22;font-weight:700;">+0주 · +0.306<br><small style="font-weight:400">약한 연관</small></td></tr></tbody></table>
+    </div>
+  </div>
+  <div class="callout" style="background:#eaf4ff;border-left:4px solid #3498db;">
+    <strong>핵심 발견:</strong>
+    SS 전체 매출이 가장 강하게 연결 (주차 lag0=+0.60). 알수없음은 "스마트스토어가 바쁜 날 같이 바빠지는" 성격이 강합니다.
+    주차별에서 검색광고 귀인매출이 lag1=-0.75로 강한 음의 선행 상관이 나옵니다.
+    이건 "검색광고가 잘 된 주 다음 주에 알수없음이 줄어든다"는 의미인데, 검색광고가 트래픽을 추적 가능한 경로로 흡수하는 효과일 수 있습니다.
+  </div>
+</div>
+
+<!-- ③ 다중 회귀 -->
+<div class="section">
+  <div class="section-title">③ 여러 채널을 동시에 넣으면 얼마나 설명되나? — 다중 회귀</div>
+  <div class="easy">여러 개의 광고 지표를 동시에 넣어서 알수없음을 얼마나 예측할 수 있는지 봅니다. R²=0.56이면 "56% 설명 가능", R²=0.2이면 "20% 설명 가능". 100%가 되어야 완벽하게 연결되는 것이고, 낮을수록 "다른 이유가 있다"는 뜻입니다.</div>
+  <div class="two-col">
+    <div>
+      <strong style="font-size:12px;">일별 회귀</strong>
+      <table><thead><tr><th>변수 조합</th><th>R²</th><th>설명력</th><th>각 변수 기여도</th></tr></thead><tbody><tr>
+          <td style="font-weight:600;">비용 4채널 + SS전체</td>
+          <td style="color:#bbb;font-weight:700;">0.239</td>
+          <td style="color:#bbb;font-size:11px;">거의 못 설명</td>
+          <td style="font-size:10.5px;color:#666;">메타 광고비 -0.076 | 검색광고(SA) 비용 +0.063 | GFA 비용 -0.064 | 애드부스트 비용 -0.022 | SS 전체 매출 +0.109</td>
+        </tr><tr>
+          <td style="font-weight:600;">네이버비용+메타비용+SS</td>
+          <td style="color:#bbb;font-weight:700;">0.232</td>
+          <td style="color:#bbb;font-size:11px;">거의 못 설명</td>
+          <td style="font-size:10.5px;color:#666;">네이버 광고비 합계 -0.021 | 메타 광고비 -0.083 | SS 전체 매출 +0.105</td>
+        </tr><tr>
+          <td style="font-weight:600;">광고비 합계 + SS전체</td>
+          <td style="color:#bbb;font-weight:700;">0.228</td>
+          <td style="color:#bbb;font-size:11px;">거의 못 설명</td>
+          <td style="font-size:10.5px;color:#666;">전체 광고비 합계 -0.046 | SS 전체 매출 +0.105</td>
+        </tr><tr>
+          <td style="font-weight:600;">SS 전체 매출만</td>
+          <td style="color:#bbb;font-weight:700;">0.218</td>
+          <td style="color:#bbb;font-size:11px;">거의 못 설명</td>
+          <td style="font-size:10.5px;color:#666;">SS 전체 매출 +0.092</td>
+        </tr><tr>
+          <td style="font-weight:600;">클릭 4채널 합산</td>
+          <td style="color:#bbb;font-weight:700;">0.092</td>
+          <td style="color:#bbb;font-size:11px;">거의 못 설명</td>
+          <td style="font-size:10.5px;color:#666;">메타 클릭수 -120.760 | 검색광고 클릭수 +605.352 | GFA 클릭수 +183.159 | 애드부스트 클릭수 +0.151</td>
+        </tr><tr>
+          <td style="font-weight:600;">귀인매출 4채널</td>
+          <td style="color:#bbb;font-weight:700;">0.068</td>
+          <td style="color:#bbb;font-size:11px;">거의 못 설명</td>
+          <td style="font-size:10.5px;color:#666;">메타 귀인매출 -0.026 | 검색광고(SA) 귀인매출 +0.071 | GFA 귀인매출 +0.102 | 애드부스트 귀인매출 +0.047</td>
+        </tr><tr>
+          <td style="font-weight:600;">노출 4채널</td>
+          <td style="color:#bbb;font-weight:700;">0.053</td>
+          <td style="color:#bbb;font-size:11px;">거의 못 설명</td>
+          <td style="font-size:10.5px;color:#666;">메타 노출수 -1.160 | 검색광고 노출수 +1.488 | GFA 노출수 +0.640 | 애드부스트 노출수 -0.430</td>
+        </tr><tr>
+          <td style="font-weight:600;">비용 4채널</td>
+          <td style="color:#bbb;font-weight:700;">0.050</td>
+          <td style="color:#bbb;font-size:11px;">거의 못 설명</td>
+          <td style="font-size:10.5px;color:#666;">메타 광고비 +0.033 | 검색광고(SA) 비용 +0.196 | GFA 비용 +0.134 | 애드부스트 비용 -0.038</td>
+        </tr></tbody></table>
+    </div>
+    <div>
+      <strong style="font-size:12px;">주차별 회귀</strong>
+      <table><thead><tr><th>변수 조합</th><th>R²</th><th>설명력</th><th>각 변수 기여도</th></tr></thead><tbody><tr>
+          <td style="font-weight:600;">클릭 4채널 합산</td>
+          <td style="color:#1abc9c;font-weight:700;">0.564</td>
+          <td style="color:#1abc9c;font-size:11px;">어느 정도 설명</td>
+          <td style="font-size:10.5px;color:#666;">메타 클릭수 -190.905 | 검색광고 클릭수 +960.349 | GFA 클릭수 +208.842 | 애드부스트 클릭수 +0.297</td>
+        </tr><tr>
+          <td style="font-weight:600;">비용 4채널 + SS전체</td>
+          <td style="color:#e67e22;font-weight:700;">0.424</td>
+          <td style="color:#e67e22;font-size:11px;">약하게 설명</td>
+          <td style="font-size:10.5px;color:#666;">메타 광고비 -0.091 | 검색광고(SA) 비용 +0.153 | GFA 비용 +0.038 | 애드부스트 비용 +0.029 | SS 전체 매출 +0.069</td>
+        </tr><tr>
+          <td style="font-weight:600;">네이버비용+메타비용+SS</td>
+          <td style="color:#e67e22;font-weight:700;">0.412</td>
+          <td style="color:#e67e22;font-size:11px;">약하게 설명</td>
+          <td style="font-size:10.5px;color:#666;">네이버 광고비 합계 +0.076 | 메타 광고비 -0.108 | SS 전체 매출 +0.069</td>
+        </tr><tr>
+          <td style="font-weight:600;">광고비 합계 + SS전체</td>
+          <td style="color:#e67e22;font-weight:700;">0.362</td>
+          <td style="color:#e67e22;font-size:11px;">약하게 설명</td>
+          <td style="font-size:10.5px;color:#666;">전체 광고비 합계 +0.013 | SS 전체 매출 +0.066</td>
+        </tr><tr>
+          <td style="font-weight:600;">SS 전체 매출만</td>
+          <td style="color:#e67e22;font-weight:700;">0.360</td>
+          <td style="color:#e67e22;font-size:11px;">약하게 설명</td>
+          <td style="font-size:10.5px;color:#666;">SS 전체 매출 +0.072</td>
+        </tr><tr>
+          <td style="font-weight:600;">귀인매출 4채널</td>
+          <td style="color:#e67e22;font-weight:700;">0.351</td>
+          <td style="color:#e67e22;font-size:11px;">약하게 설명</td>
+          <td style="font-size:10.5px;color:#666;">메타 귀인매출 -0.014 | 검색광고(SA) 귀인매출 +0.128 | GFA 귀인매출 -0.243 | 애드부스트 귀인매출 +0.308</td>
+        </tr><tr>
+          <td style="font-weight:600;">비용 4채널</td>
+          <td style="color:#e67e22;font-weight:700;">0.324</td>
+          <td style="color:#e67e22;font-size:11px;">약하게 설명</td>
+          <td style="font-size:10.5px;color:#666;">메타 광고비 -0.026 | 검색광고(SA) 비용 +0.288 | GFA 비용 +0.197 | 애드부스트 비용 +0.002</td>
+        </tr><tr>
+          <td style="font-weight:600;">노출 4채널</td>
+          <td style="color:#bbb;font-weight:700;">0.151</td>
+          <td style="color:#bbb;font-size:11px;">거의 못 설명</td>
+          <td style="font-size:10.5px;color:#666;">메타 노출수 -0.700 | 검색광고 노출수 +0.463 | GFA 노출수 +0.504 | 애드부스트 노출수 +0.668</td>
+        </tr></tbody></table>
+    </div>
+  </div>
+  <div class="callout" style="background:#fff0f0;border-left:4px solid #e74c3c;">
+    <strong>해석:</strong>
+    가장 좋은 조합(클릭 4채널)도 주차 기준 R²=0.56 수준입니다.
+    이 말은 "광고 클릭수로 알수없음의 절반 정도는 설명되지만, 나머지 44%는 광고로 설명 안 된다"는 뜻입니다.
+    설명 안 되는 부분이 바로 "네이버 앱 내 북마크, 위시리스트, 알림 클릭, 앱 외부 공유 링크 클릭" 같은 추적 불가 경로입니다.
+  </div>
+</div>
+
+<!-- ④ 비율 vs 채널 -->
+<div class="section">
+  <div class="section-title">④ 광고를 많이 할수록 알수없음 비율이 올라가나 내려가나?</div>
+  <div class="easy">알수없음의 절대 금액이 아니라 "비율"이 광고와 어떻게 연관되는지 봅니다. 광고를 많이 할수록 비율이 낮아진다면 → 광고가 추적 가능한 경로로 더 많이 흡수한다는 뜻. 높아진다면 → 광고가 추적 불가 트래픽을 만든다는 뜻.</div>
+  <table>
+    <thead><tr><th>채널</th><th>비율과의 상관</th><th>강도</th><th>의미</th></tr></thead>
+    <tbody><tr><td style="font-weight:600;">메타 클릭수</td><td style="color:#27ae60;font-weight:700;">-0.544</td><td style="font-size:11px;">중간 연관</td><td style="font-size:11px;color:#888;">광고↑ → 비율↓</td></tr><tr><td style="font-weight:600;">메타 노출수</td><td style="color:#27ae60;font-weight:700;">-0.515</td><td style="font-size:11px;">중간 연관</td><td style="font-size:11px;color:#888;">광고↑ → 비율↓</td></tr><tr><td style="font-weight:600;">검색광고(SA) 귀인매출</td><td style="color:#27ae60;font-weight:700;">-0.459</td><td style="font-size:11px;">중간 연관</td><td style="font-size:11px;color:#888;">광고↑ → 비율↓</td></tr><tr><td style="font-weight:600;">SS 전체 매출</td><td style="color:#27ae60;font-weight:700;">-0.411</td><td style="font-size:11px;">중간 연관</td><td style="font-size:11px;color:#888;">광고↑ → 비율↓</td></tr><tr><td style="font-weight:600;">메타 광고비</td><td style="color:#27ae60;font-weight:700;">-0.406</td><td style="font-size:11px;">중간 연관</td><td style="font-size:11px;color:#888;">광고↑ → 비율↓</td></tr><tr><td style="font-weight:600;">GFA 귀인매출</td><td style="color:#e67e22;font-weight:700;">-0.369</td><td style="font-size:11px;">약한 연관</td><td style="font-size:11px;color:#888;">광고↑ → 비율↓</td></tr><tr><td style="font-weight:600;">GFA 비용</td><td style="color:#e67e22;font-weight:700;">-0.348</td><td style="font-size:11px;">약한 연관</td><td style="font-size:11px;color:#888;">광고↑ → 비율↓</td></tr><tr><td style="font-weight:600;">전체 광고비 합계</td><td style="color:#e67e22;font-weight:700;">-0.329</td><td style="font-size:11px;">약한 연관</td><td style="font-size:11px;color:#888;">광고↑ → 비율↓</td></tr></tbody>
+  </table>
+  <div class="callout" style="background:#f5f0ff;border-left:4px solid #9b59b6;">
+    <strong>핵심:</strong> 메타 클릭·노출이 많을 때 알수없음 비율이 낮아집니다 (약 -0.5 수준).
+    이건 메타 광고가 자사몰 방향으로 트래픽을 흡수하면서, SS 전체 매출에서 알수없음이 차지하는 비중이 상대적으로 줄어드는 현상입니다.
+    메타가 알수없음을 "만드는" 게 아니라 오히려 알수없음 비율을 낮추는 방향으로 작동합니다.
+  </div>
+</div>
+
+<!-- ⑤ 요일 패턴 -->
+<div class="section">
+  <div class="section-title">⑤ 요일별로 다른가?</div>
+  <div class="easy">특정 요일에 알수없음 비율이 뚜렷하게 높다면, 그 요일에 많이 집행하는 광고가 연관될 수 있습니다.</div>
+  <div class="chart-wrap" style="height:220px;"><canvas id="dowChart"></canvas></div>
+  <div class="callout" style="background:#f5f5f5;border-left:4px solid #888;">
+    <strong>요일별 평균 비율:</strong>
+    <strong>월</strong> 12.9%  <strong>화</strong> 14.1%  <strong>수</strong> 12.9%  <strong>목</strong> 12.7%  <strong>금</strong> 14.6%  <strong>토</strong> 12.0%  <strong>일</strong> 11.1%
+    <br>금요일(14.6%)이 약간 높고 일요일(11.1%)이 낮습니다. 큰 차이는 아닙니다.
+  </div>
+</div>
+
+<!-- ⑥ 스파이크 -->
+<div class="section">
+  <div class="section-title">⑥ 알수없음이 가장 높았던 날 — 그날 어떤 광고를 했나?</div>
+  <div class="easy">알수없음이 유독 높았던 날들의 광고 데이터입니다. "알수없음이 높은 날에 어떤 광고가 많이 돌아갔나?"를 보면 패턴을 찾을 수 있습니다.</div>
+  <table>
+    <thead>
+      <tr>
+        <th>날짜</th><th>알수없음</th><th>SS비율</th><th>SS전체</th>
+        <th>메타비용</th><th>검색광고비용</th><th>GFA비용</th><th>애드부스트비용</th><th>메타귀인매출</th>
+      </tr>
+    </thead>
+    <tbody><tr>
+      <td>2026-01-27 (화)</td>
+      <td style="color:#9b59b6;font-weight:700;">2,144,000</td>
+      <td style="font-weight:600;color:#e74c3c;">26.2%</td>
+      <td>8,194,332</td>
+      <td style="color:#e67e22;">1,586,206</td>
+      <td>659,585</td>
+      <td>1,150,907</td>
+      <td>837,347</td>
+      <td style="color:#27ae60;">1,878,980</td>
+    </tr><tr>
+      <td>2026-03-06 (금)</td>
+      <td style="color:#9b59b6;font-weight:700;">1,515,700</td>
+      <td style="font-weight:600;color:#e74c3c;">29.1%</td>
+      <td>5,218,102</td>
+      <td style="color:#e67e22;">802,434</td>
+      <td>942,901</td>
+      <td>484,412</td>
+      <td>437,157</td>
+      <td style="color:#27ae60;">921,400</td>
+    </tr><tr>
+      <td>2026-02-09 (월)</td>
+      <td style="color:#9b59b6;font-weight:700;">1,406,500</td>
+      <td style="font-weight:600;color:#e74c3c;">21.0%</td>
+      <td>6,686,102</td>
+      <td style="color:#e67e22;">953,027</td>
+      <td>558,616</td>
+      <td>632,752</td>
+      <td>872,824</td>
+      <td style="color:#27ae60;">933,490</td>
+    </tr><tr>
+      <td>2026-03-07 (토)</td>
+      <td style="color:#9b59b6;font-weight:700;">1,337,600</td>
+      <td style="font-weight:600;color:#e74c3c;">29.4%</td>
+      <td>4,542,201</td>
+      <td style="color:#e67e22;">933,595</td>
+      <td>981,148</td>
+      <td>461,151</td>
+      <td>279,952</td>
+      <td style="color:#27ae60;">1,165,600</td>
+    </tr><tr>
+      <td>2026-02-01 (일)</td>
+      <td style="color:#9b59b6;font-weight:700;">1,314,300</td>
+      <td style="font-weight:600;color:#e74c3c;">21.8%</td>
+      <td>6,036,802</td>
+      <td style="color:#e67e22;">573,228</td>
+      <td>728,478</td>
+      <td>397,504</td>
+      <td>596,672</td>
+      <td style="color:#27ae60;">1,179,350</td>
+    </tr><tr>
+      <td>2026-01-06 (화)</td>
+      <td style="color:#9b59b6;font-weight:700;">1,303,900</td>
+      <td style="font-weight:600;color:#555;">15.3%</td>
+      <td>8,527,200</td>
+      <td style="color:#e67e22;">1,477,103</td>
+      <td>591,297</td>
+      <td>1,673,277</td>
+      <td>1,019,864</td>
+      <td style="color:#27ae60;">1,670,100</td>
+    </tr><tr>
+      <td>2026-02-24 (화)</td>
+      <td style="color:#9b59b6;font-weight:700;">1,302,300</td>
+      <td style="font-weight:600;color:#555;">13.8%</td>
+      <td>9,434,402</td>
+      <td style="color:#e67e22;">1,441,715</td>
+      <td>598,183</td>
+      <td>596,633</td>
+      <td>952,661</td>
+      <td style="color:#27ae60;">1,195,700</td>
+    </tr><tr>
+      <td>2026-04-02 (목)</td>
+      <td style="color:#9b59b6;font-weight:700;">1,293,800</td>
+      <td style="font-weight:600;color:#e74c3c;">16.3%</td>
+      <td>7,946,498</td>
+      <td style="color:#e67e22;">1,355,605</td>
+      <td>964,241</td>
+      <td>722,256</td>
+      <td>888,968</td>
+      <td style="color:#27ae60;">2,712,100</td>
+    </tr><tr>
+      <td>2026-04-13 (월)</td>
+      <td style="color:#9b59b6;font-weight:700;">1,255,200</td>
+      <td style="font-weight:600;color:#555;">13.2%</td>
+      <td>9,541,103</td>
+      <td style="color:#e67e22;">1,366,901</td>
+      <td>986,437</td>
+      <td>845,158</td>
+      <td>374,867</td>
+      <td style="color:#27ae60;">1,307,600</td>
+    </tr><tr>
+      <td>2026-03-23 (월)</td>
+      <td style="color:#9b59b6;font-weight:700;">1,242,300</td>
+      <td style="font-weight:600;color:#e74c3c;">16.9%</td>
+      <td>7,352,301</td>
+      <td style="color:#e67e22;">1,054,764</td>
+      <td>1,133,069</td>
+      <td>718,626</td>
+      <td>950,128</td>
+      <td style="color:#27ae60;">2,975,500</td>
+    </tr><tr>
+      <td>2026-02-08 (일)</td>
+      <td style="color:#9b59b6;font-weight:700;">1,235,800</td>
+      <td style="font-weight:600;color:#e74c3c;">18.9%</td>
+      <td>6,547,398</td>
+      <td style="color:#e67e22;">938,685</td>
+      <td>576,810</td>
+      <td>657,885</td>
+      <td>524,361</td>
+      <td style="color:#27ae60;">1,119,510</td>
+    </tr><tr>
+      <td>2026-02-04 (수)</td>
+      <td style="color:#9b59b6;font-weight:700;">1,183,300</td>
+      <td style="font-weight:600;color:#e74c3c;">17.5%</td>
+      <td>6,764,600</td>
+      <td style="color:#e67e22;">513,267</td>
+      <td>636,496</td>
+      <td>928,034</td>
+      <td>956,423</td>
+      <td style="color:#27ae60;">1,080,370</td>
+    </tr><tr>
+      <td>2026-01-26 (월)</td>
+      <td style="color:#9b59b6;font-weight:700;">1,182,600</td>
+      <td style="font-weight:600;color:#e74c3c;">17.2%</td>
+      <td>6,890,603</td>
+      <td style="color:#e67e22;">1,377,138</td>
+      <td>577,987</td>
+      <td>932,789</td>
+      <td>886,635</td>
+      <td style="color:#27ae60;">1,772,170</td>
+    </tr><tr>
+      <td>2026-03-27 (금)</td>
+      <td style="color:#9b59b6;font-weight:700;">1,171,500</td>
+      <td style="font-weight:600;color:#e74c3c;">19.4%</td>
+      <td>6,050,902</td>
+      <td style="color:#e67e22;">89,098</td>
+      <td>1,315,911</td>
+      <td>785,539</td>
+      <td>1,229,447</td>
+      <td style="color:#27ae60;">35,900</td>
+    </tr><tr>
+      <td>2026-01-23 (금)</td>
+      <td style="color:#9b59b6;font-weight:700;">1,141,900</td>
+      <td style="font-weight:600;color:#e74c3c;">23.2%</td>
+      <td>4,918,901</td>
+      <td style="color:#e67e22;">1,298,519</td>
+      <td>621,734</td>
+      <td>716,540</td>
+      <td>488,051</td>
+      <td style="color:#27ae60;">1,844,660</td>
+    </tr><tr>
+      <td>2026-03-05 (목)</td>
+      <td style="color:#9b59b6;font-weight:700;">1,129,400</td>
+      <td style="font-weight:600;color:#e74c3c;">17.8%</td>
+      <td>6,356,809</td>
+      <td style="color:#e67e22;">806,072</td>
+      <td>1,115,733</td>
+      <td>647,735</td>
+      <td>339,441</td>
+      <td style="color:#27ae60;">529,800</td>
+    </tr><tr>
+      <td>2026-01-01 (목)</td>
+      <td style="color:#9b59b6;font-weight:700;">1,129,300</td>
+      <td style="font-weight:600;color:#555;">11.5%</td>
+      <td>9,791,800</td>
+      <td style="color:#e67e22;">1,071,834</td>
+      <td>688,449</td>
+      <td>2,064,381</td>
+      <td>776,832</td>
+      <td style="color:#27ae60;">1,961,400</td>
+    </tr><tr>
+      <td>2026-04-01 (수)</td>
+      <td style="color:#9b59b6;font-weight:700;">1,116,500</td>
+      <td style="font-weight:600;color:#555;">15.1%</td>
+      <td>7,392,702</td>
+      <td style="color:#e67e22;">1,592,454</td>
+      <td>971,659</td>
+      <td>743,304</td>
+      <td>1,073,245</td>
+      <td style="color:#27ae60;">4,023,300</td>
+    </tr><tr>
+      <td>2026-01-20 (화)</td>
+      <td style="color:#9b59b6;font-weight:700;">1,113,500</td>
+      <td style="font-weight:600;color:#e74c3c;">17.4%</td>
+      <td>6,402,511</td>
+      <td style="color:#e67e22;">1,464,123</td>
+      <td>670,816</td>
+      <td>1,010,982</td>
+      <td>492,068</td>
+      <td style="color:#27ae60;">1,524,100</td>
+    </tr><tr>
+      <td>2026-01-18 (일)</td>
+      <td style="color:#9b59b6;font-weight:700;">1,111,200</td>
+      <td style="font-weight:600;color:#555;">14.8%</td>
+      <td>7,510,800</td>
+      <td style="color:#e67e22;">1,657,216</td>
+      <td>711,956</td>
+      <td>1,226,312</td>
+      <td>575,037</td>
+      <td style="color:#27ae60;">2,609,500</td>
+    </tr></tbody>
+  </table>
+  <div class="callout" style="background:#eaf4ff;border-left:4px solid #3498db;">
+    알수없음 TOP 날짜들을 보면 대부분 <strong>스마트스토어 전체 매출도 높은 날</strong>입니다.
+    특정 광고비가 유독 높은 패턴은 보이지 않습니다.
+    → 알수없음은 "전체 트래픽이 높은 날 같이 높아지는" 현상으로, 특정 광고 집행일과 일치하지 않습니다.
+  </div>
+</div>
+
+</div>
+<script>
+// 비율 차트
+new Chart(document.getElementById('ratioChart'), {
+  type:'line',
+  data:{
+    labels:['01/05~01/11', '01/12~01/18', '01/19~01/25', '01/26~02/01', '02/02~02/08', '02/09~02/15', '02/16~02/22', '02/23~03/01', '03/02~03/08', '03/09~03/15', '03/16~03/22', '03/23~03/29', '03/30~04/05', '04/06~04/12', '04/13~04/14'],
+    datasets:[
+      {label:'알수없음 비율(%)',data:[9.8, 11.5, 16.4, 16.1, 16.5, 13.0, 10.2, 11.9, 16.7, 12.0, 10.6, 14.8, 14.2, 9.7, 12.7],borderColor:'#9b59b6',backgroundColor:'#9b59b622',
+       borderWidth:2.5,pointRadius:5,tension:0.3,fill:true,yAxisID:'y'},
+      {label:'SS전체 매출',data:[57144299, 51991102, 36907715, 43781633, 41506696, 37337106, 42415109, 48491817, 38530814, 44600908, 37908705, 43790816, 43793251, 65160759, 17554802],borderColor:'#3498db',backgroundColor:'transparent',
+       borderWidth:2,borderDash:[5,3],pointRadius:3,tension:0.3,yAxisID:'y2'}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    interaction:{mode:'index',intersect:false},
+    plugins:{legend:{position:'top'},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+ctx.raw.toLocaleString()+(ctx.dataset.yAxisID==='y'?'%':'원')}}},
+    scales:{
+      x:{ticks:{maxRotation:60,font:{size:10}}},
+      y:{position:'left',beginAtZero:true,max:25,title:{display:true,text:'알수없음 비율(%)'},ticks:{callback:v=>v+'%'}},
+      y2:{position:'right',beginAtZero:true,grid:{drawOnChartArea:false},ticks:{callback:v=>(v/1e6).toFixed(1)+'M'}}
+    }
+  }
+});
+
+// 요일 차트
+new Chart(document.getElementById('dowChart'), {
+  type:'bar',
+  data:{
+    labels:['월','화','수','목','금','토','일'],
+    datasets:[
+      {label:'알수없음 평균 매출',data:[892480, 987680, 890878, 891160, 878920, 625267, 669293],
+       backgroundColor:'#9b59b655',borderColor:'#9b59b6',borderWidth:1.5,yAxisID:'y'},
+      {label:'알수없음 비율(%)',data:[12.9, 14.1, 12.9, 12.7, 14.6, 12.0, 11.1],
+       type:'line',borderColor:'#e74c3c',backgroundColor:'transparent',
+       borderWidth:2.5,pointRadius:6,yAxisID:'y2'}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    interaction:{mode:'index',intersect:false},
+    plugins:{legend:{position:'top'}},
+    scales:{
+      y:{position:'left',beginAtZero:true,ticks:{callback:v=>(v/1e4).toFixed(0)+'만원'}},
+      y2:{position:'right',beginAtZero:true,max:25,ticks:{callback:v=>v+'%',color:'#e74c3c'},grid:{drawOnChartArea:false}}
+    }
+  }
+});
+</script>
+</body>
+</html>

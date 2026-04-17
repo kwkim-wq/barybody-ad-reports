@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>키워드 분석 v3 — 주차별 전후 비교</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{--blue:#3498db;--green:#2ecc71;--red:#e74c3c;--orange:#f39c12;--purple:#9b59b6;--teal:#1abc9c;--dark:#2c3e50;--bg:#f0f2f5;--card:#fff;--border:#e1e4e8;}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;}
+body{background:var(--bg);color:var(--dark);padding:24px;}
+.page-title{font-size:26px;font-weight:700;color:var(--dark);margin-bottom:4px;}
+.page-sub{font-size:14px;color:#666;margin-bottom:28px;}
+.section{background:var(--card);border-radius:12px;padding:24px;margin-bottom:24px;border:1px solid var(--border);}
+.section-hdr{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+.section-num{background:var(--dark);color:#fff;border-radius:6px;padding:3px 9px;font-size:12px;font-weight:700;}
+h2{font-size:18px;font-weight:700;color:var(--dark);}
+.sub{font-size:13px;color:#888;margin-bottom:16px;margin-top:4px;}
+.insight{background:#eaf4fb;border-left:4px solid var(--blue);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0;font-size:13px;line-height:1.7;}
+.insight b{color:var(--blue);}
+.easy{background:#f8f9fa;border:1px dashed #ccc;padding:10px 14px;border-radius:8px;margin:12px 0;font-size:13px;color:#555;line-height:1.6;}
+.easy b{color:var(--dark);}
+.warn{background:#fef9e7;border-left:4px solid var(--orange);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0;font-size:13px;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0;}
+.kpi{background:#f8f9fa;border-radius:10px;padding:14px;text-align:center;border:1px solid var(--border);}
+.kpi .label{font-size:11px;color:#888;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px;}
+.kpi .value{font-size:22px;font-weight:700;color:var(--dark);}
+.kpi .delta{font-size:12px;margin-top:3px;}
+.kpi .base{font-size:11px;color:#aaa;margin-top:2px;}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px;}
+th{background:#f0f2f5;padding:8px 10px;text-align:left;font-weight:600;font-size:12px;border-bottom:2px solid var(--border);}
+td{padding:7px 10px;border-bottom:1px solid #f0f2f5;}
+tr:hover td{background:#f8f9fa;}
+.badge{display:inline-block;padding:2px 7px;border-radius:10px;font-size:11px;font-weight:600;}
+.b-루피{background:#f0e6ff;color:#8e44ad;}
+.b-브랜드{background:#e8f4fd;color:#2980b9;}
+.b-일반{background:#e8f8f0;color:#27ae60;}
+.b-검색어없음{background:#f5f5f5;color:#777;}
+.b-new{background:#fff3cd;color:#856404;border:1px solid #ffc107;}
+.chart-wrap{position:relative;height:260px;margin:16px 0;}
+.chart-wrap-tall{position:relative;height:320px;margin:16px 0;}
+.inner{background:#f8f9fa;border-radius:8px;padding:14px;}
+.inner-title{font-size:13px;font-weight:700;color:var(--dark);margin-bottom:8px;border-bottom:1px solid #e1e4e8;padding-bottom:6px;}
+.timeline-row{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid #f0f2f5;}
+.tl-week{min-width:60px;font-size:12px;font-weight:700;color:#555;}
+.tl-dot{width:12px;height:12px;border-radius:50%;margin-top:3px;flex-shrink:0;}
+.tl-content{flex:1;font-size:13px;}
+.tl-kw{display:inline-block;background:#f0e6ff;color:#8e44ad;padding:2px 8px;border-radius:12px;font-size:12px;margin:2px;font-weight:600;}
+.marker{font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;}
+.mk-pre{background:#e8f4fd;color:#2980b9;}
+.mk-launch{background:#fdebd0;color:#d35400;}
+.mk-event{background:#fdedec;color:#c0392b;}
+.mk-after{background:#e8f8f0;color:#27ae60;}
+</style>
+</head>
+<body>
+
+<div class="page-title">📊 키워드 분석 v3 — 주차별 전후 비교</div>
+<div class="page-sub">기간: 2026.01.01 ~ 2026.04.15 | 루피 출시: 03.30 | 4주년 이벤트: 04.06~12</div>
+
+<!-- ① 루피 키워드 출현 타임라인 -->
+<div class="section">
+  <div class="section-hdr">
+    <span class="section-num">①</span>
+    <h2>루피 키워드 출현 타임라인 — 루피 검색은 언제부터 생겼나?</h2>
+  </div>
+  <div class="sub">출시 전부터 출시 후까지, 주차별로 "루피" 포함 키워드가 처음 등장한 시점을 추적합니다.</div>
+
+  <div class="easy">
+    <b>분석 방법:</b> 매주 처음 등장한 키워드를 추적했습니다.
+    한 번도 나온 적 없는 키워드가 이번 주에 처음 검색됐다면 "신규 등장"으로 분류합니다.
+    <b>"루피"가 포함된 신규 키워드가 언제부터 생기기 시작했는지를 보면,
+    고객들이 루피 콜라보를 언제부터 인지했는지 알 수 있습니다.</b>
+  </div>
+
+  <div class="chart-wrap">
+    <canvas id="chartTimeline"></canvas>
+  </div>
+
+  <div class="insight">
+    <b>핵심 발견:</b>
+    루피 키워드는 공식 출시(03/30) <b>5주 전인 02/23</b>부터 이미 "릴렉스틱루피" 검색이 등장했습니다.
+    그리고 03/09~03/23 사이에 "잔망루피" 관련 복합 검색어(바리바디잔망루피릴렉스틱, 잔망루피바디마사지 등)가
+    빠르게 늘어났습니다.
+    <b>즉, 루피 콜라보가 발표되거나 SNS에서 화제가 되기 시작하면서 고객들이 자발적으로 검색을 시작한 것입니다.</b>
+    공식 출시 주(03/30)에는 오히려 신규 루피 키워드가 0개였는데, 이는 검색 수요가 이미 출시 전에 형성됐기 때문입니다.
+  </div>
+
+  <div class="inner-title" style="margin-top:16px;">주차별 루피 키워드 상세 현황</div>
+  <table>
+    <thead>
+      <tr>
+        <th>주차</th>
+        <th>시점 분류</th>
+        <th>이번 주 새로 등장한 루피 키워드</th>
+        <th>이번 주 활성 루피 키워드 수</th>
+        <th>루피 키워드 총 방문</th>
+        <th>루피 키워드 매출</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td style="font-weight:700;">12/29주</td>
+        <td><span class="marker mk-pre">출시 전</span></td>
+        <td><span style="color:#aaa;font-size:12px;">신규 없음</span></td>
+        <td style="text-align:center;font-weight:700;">0</td>
+        <td style="text-align:center;">0</td>
+        <td style="text-align:right;">0원</td>
+      </tr>
+      <tr>
+        <td style="font-weight:700;">01/05주</td>
+        <td><span class="marker mk-pre">출시 전</span></td>
+        <td><span style="color:#aaa;font-size:12px;">신규 없음</span></td>
+        <td style="text-align:center;font-weight:700;">0</td>
+        <td style="text-align:center;">0</td>
+        <td style="text-align:right;">0원</td>
+      </tr>
+      <tr>
+        <td style="font-weight:700;">01/12주</td>
+        <td><span class="marker mk-pre">출시 전</span></td>
+        <td><span style="color:#aaa;font-size:12px;">신규 없음</span></td>
+        <td style="text-align:center;font-weight:700;">0</td>
+        <td style="text-align:center;">0</td>
+        <td style="text-align:right;">0원</td>
+      </tr>
+      <tr>
+        <td style="font-weight:700;">01/19주</td>
+        <td><span class="marker mk-pre">출시 전</span></td>
+        <td><span style="color:#aaa;font-size:12px;">신규 없음</span></td>
+        <td style="text-align:center;font-weight:700;">0</td>
+        <td style="text-align:center;">0</td>
+        <td style="text-align:right;">0원</td>
+      </tr>
+      <tr>
+        <td style="font-weight:700;">01/26주</td>
+        <td><span class="marker mk-pre">출시 전</span></td>
+        <td><span style="color:#aaa;font-size:12px;">신규 없음</span></td>
+        <td style="text-align:center;font-weight:700;">0</td>
+        <td style="text-align:center;">0</td>
+        <td style="text-align:right;">0원</td>
+      </tr>
+      <tr>
+        <td style="font-weight:700;">02/02주</td>
+        <td><span class="marker mk-pre">출시 전</span></td>
+        <td><span style="color:#aaa;font-size:12px;">신규 없음</span></td>
+        <td style="text-align:center;font-weight:700;">0</td>
+        <td style="text-align:center;">0</td>
+        <td style="text-align:right;">0원</td>
+      </tr>
+      <tr>
+        <td style="font-weight:700;">02/09주</td>
+        <td><span class="marker mk-pre">출시 전</span></td>
+        <td><span style="color:#aaa;font-size:12px;">신규 없음</span></td>
+        <td style="text-align:center;font-weight:700;">0</td>
+        <td style="text-align:center;">0</td>
+        <td style="text-align:right;">0원</td>
+      </tr>
+      <tr>
+        <td style="font-weight:700;">02/16주</td>
+        <td><span class="marker mk-pre">출시 전</span></td>
+        <td><span style="color:#aaa;font-size:12px;">신규 없음</span></td>
+        <td style="text-align:center;font-weight:700;">0</td>
+        <td style="text-align:center;">0</td>
+        <td style="text-align:right;">0원</td>
+      </tr>
+      <tr>
+        <td style="font-weight:700;">02/23주</td>
+        <td><span class="marker mk-pre">출시 전</span></td>
+        <td><span class="tl-kw">릴렉스틱루피</span> </td>
+        <td style="text-align:center;font-weight:700;color:#8e44ad;">1</td>
+        <td style="text-align:center;">1</td>
+        <td style="text-align:right;">0원</td>
+      </tr>
+      <tr>
+        <td style="font-weight:700;">03/02주</td>
+        <td><span class="marker mk-pre">출시 전</span></td>
+        <td><span style="color:#aaa;font-size:12px;">신규 없음</span></td>
+        <td style="text-align:center;font-weight:700;">0</td>
+        <td style="text-align:center;">0</td>
+        <td style="text-align:right;">0원</td>
+      </tr>
+      <tr>
+        <td style="font-weight:700;">03/09주</td>
+        <td><span class="marker mk-pre">출시 전</span></td>
+        <td><span class="tl-kw">바리바디잔망루피릴렉스틱</span> <span class="tl-kw">잔망루피바디마사지</span> </td>
+        <td style="text-align:center;font-weight:700;color:#8e44ad;">3</td>
+        <td style="text-align:center;">3</td>
+        <td style="text-align:right;">0원</td>
+      </tr>
+      <tr>
+        <td style="font-weight:700;">03/16주</td>
+        <td><span class="marker mk-pre">출시 전</span></td>
+        <td><span class="tl-kw">바리바디루피</span> </td>
+        <td style="text-align:center;font-weight:700;color:#8e44ad;">2</td>
+        <td style="text-align:center;">2</td>
+        <td style="text-align:right;">0원</td>
+      </tr>
+      <tr>
+        <td style="font-weight:700;">03/23주</td>
+        <td><span class="marker mk-pre">출시 전</span></td>
+        <td><span class="tl-kw">바리바디릴렉스틱잔망루피</span> <span class="tl-kw">바리바디마사지스틱잔망루피</span> <span class="tl-kw">잔망루피바리바디</span> </td>
+        <td style="text-align:center;font-weight:700;color:#8e44ad;">3</td>
+        <td style="text-align:center;">4</td>
+        <td style="text-align:right;">0원</td>
+      </tr>
+      <tr>
+        <td style="font-weight:700;">03/30주</td>
+        <td><span class="marker mk-launch">루피 출시 주</span></td>
+        <td><span style="color:#aaa;font-size:12px;">신규 없음</span></td>
+        <td style="text-align:center;font-weight:700;">0</td>
+        <td style="text-align:center;">0</td>
+        <td style="text-align:right;">0원</td>
+      </tr>
+      <tr>
+        <td style="font-weight:700;">04/06주</td>
+        <td><span class="marker mk-event">이벤트 주</span></td>
+        <td><span class="tl-kw">바리바디릴렉스틱루피</span> </td>
+        <td style="text-align:center;font-weight:700;color:#8e44ad;">2</td>
+        <td style="text-align:center;">2</td>
+        <td style="text-align:right;font-weight:700;color:#e74c3c;">2만원</td>
+      </tr>
+      <tr>
+        <td style="font-weight:700;">04/13주</td>
+        <td><span class="marker mk-after">이벤트 후</span></td>
+        <td><span class="tl-kw">잔망루피마하지스틱</span> <span class="tl-kw">잔망루피에디션마사지스틱</span> </td>
+        <td style="text-align:center;font-weight:700;color:#8e44ad;">2</td>
+        <td style="text-align:center;">4</td>
+        <td style="text-align:right;font-weight:700;color:#e74c3c;">14만원</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ② 주차별 전체 유입 트렌드 -->
+<div class="section">
+  <div class="section-hdr">
+    <span class="section-num">②</span>
+    <h2>주차별 전체 유입 트렌드 — 루피 출시와 이벤트가 주간 유입에 미친 영향</h2>
+  </div>
+  <div class="sub">매주 스마트스토어에 들어온 방문자 수와 매출을 시계열로 봅니다. 루피 출시 전후, 이벤트 전후를 비교합니다.</div>
+
+  <div class="easy">
+    <b>읽는 법:</b> 막대는 방문자 수(키워드 유형별 색상), 선은 주간 매출(만원 단위)입니다.
+    세로 점선 기준으로 <b>왼쪽 = 루피 출시 전</b>, <b>가운데 = 루피 출시 주</b>, <b>오른쪽 = 이벤트 주 이후</b>입니다.
+  </div>
+
+  <div class="chart-wrap-tall">
+    <canvas id="chartWeeklyMain"></canvas>
+  </div>
+
+  <div class="insight">
+    <b>한 줄 요약:</b>
+    루피 출시 주(03/30)는 전주 대비 유입이 소폭 감소했지만 매출은 비슷하게 유지됐습니다.
+    <b>이벤트 주(04/06)에 유입 +41%·매출 +73% 급등</b>했습니다. 루피 단독보다 이벤트 결합 효과가 훨씬 컸습니다.
+  </div>
+</div>
+
+<!-- ③ 주차별 루피 출시 전/후 비교 (4주 평균) -->
+<div class="section">
+  <div class="section-hdr">
+    <span class="section-num">③</span>
+    <h2>루피 출시 전후 주간 비교 — 출시 전 4주 평균 vs 출시 후</h2>
+  </div>
+  <div class="sub">루피 출시 전 4주 평균을 기준으로, 출시 주와 이벤트 주가 얼마나 달라졌는지 비교합니다.</div>
+
+  <div class="easy">
+    <b>왜 4주 평균?</b> 1주만 보면 그 주의 특수한 이슈가 반영될 수 있어서,
+    출시 전 4주 평균을 "정상 수준"으로 잡고 이후 변화를 측정합니다.
+  </div>
+
+  <div class="grid3">
+    <div class="kpi">
+      <div class="label">주간 방문 (출시 전 4주 평균)</div>
+      <div class="value">5,599</div>
+      <div class="base">기준값</div>
+    </div>
+    <div class="kpi">
+      <div class="label">주간 방문 (루피 출시 주)</div>
+      <div class="value">4,761</div>
+      <div class="delta"><span style="color:#e74c3c;font-size:12px;">-15%</span></div>
+      <div class="base">03/30~04/05</div>
+    </div>
+    <div class="kpi">
+      <div class="label">주간 방문 (이벤트 주)</div>
+      <div class="value">6,727</div>
+      <div class="delta"><span style="color:#2ecc71;font-size:12px;">+20%</span></div>
+      <div class="base">04/06~04/12</div>
+    </div>
+    <div class="kpi">
+      <div class="label">주간 매출 (출시 전 4주 평균)</div>
+      <div class="value">2398만원</div>
+      <div class="base">기준값</div>
+    </div>
+    <div class="kpi">
+      <div class="label">주간 매출 (루피 출시 주)</div>
+      <div class="value">2348만원</div>
+      <div class="delta"><span style="color:#e74c3c;font-size:12px;">-2%</span></div>
+      <div class="base">03/30~04/05</div>
+    </div>
+    <div class="kpi">
+      <div class="label">주간 매출 (이벤트 주)</div>
+      <div class="value">4054만원</div>
+      <div class="delta"><span style="color:#2ecc71;font-size:12px;">+69%</span></div>
+      <div class="base">04/06~04/12</div>
+    </div>
+  </div>
+
+  <div class="chart-wrap">
+    <canvas id="chartWeeklyCompare"></canvas>
+  </div>
+
+  <div class="insight">
+    <b>결론:</b>
+    루피 출시 단독(03/30주)으로는 방문 <span style="color:#e74c3c;font-size:12px;">-15%</span> · 매출 <span style="color:#e74c3c;font-size:12px;">-2%</span> 로 큰 효과가 없었습니다.
+    그러나 <b>이벤트 주(04/06)는 방문 <span style="color:#2ecc71;font-size:12px;">+20%</span> · 매출 <span style="color:#2ecc71;font-size:12px;">+69%</span></b>로 확실한 성과를 냈습니다.
+    즉, <b>"루피 콜라보 + 할인 이벤트" 조합</b>이 단순 신제품 출시보다 훨씬 효과적이었습니다.
+  </div>
+</div>
+
+<!-- ④ 주차별 키워드 유형 비율 변화 -->
+<div class="section">
+  <div class="section-hdr">
+    <span class="section-num">④</span>
+    <h2>주차별 키워드 유형 비율 변화 — 브랜드·일반·검색어없음이 어떻게 달라졌나?</h2>
+  </div>
+  <div class="sub">매주 전체 방문 중 브랜드/루피/일반/검색어없음 키워드 비율이 어떻게 변했는지 봅니다.</div>
+
+  <div class="easy">
+    <b>키워드 유형 설명:</b><br>
+    • <b>브랜드</b> = "바리바디", "릴렉스틱" 등 우리 브랜드명을 직접 검색한 경우<br>
+    • <b>루피</b> = "루피", "잔망루피" 포함 키워드 (루피 콜라보 인지 고객)<br>
+    • <b>일반</b> = "마사지스틱", "근막이완" 등 카테고리 검색<br>
+    • <b>검색어없음</b> = 키워드 없이 유입 (찜/최근본상품/앱 등)<br>
+    <br>
+    <b>이벤트 주에 "검색어없음"이 급증하면</b> → 이미 우리 스토어를 아는 기존 고객이 다시 왔다는 뜻입니다.
+    <b>"일반 키워드"가 늘면</b> → 처음 보는 신규 고객이 카테고리 검색으로 유입된 것입니다.
+  </div>
+
+  <div class="chart-wrap-tall">
+    <canvas id="chartKwType"></canvas>
+  </div>
+
+  <div class="insight">
+    <b>이벤트 효과 분석:</b>
+    이벤트 주(04/06)에 "검색어없음" 방문이 전주 대비 <b>2.4배</b> 급증했습니다.
+    이는 이벤트 알림(푸시/찜목록/구매이력)을 받은 <b>기존 고객이 대거 재방문</b>했음을 의미합니다.
+    일반 키워드도 늘었지만 검색어없음 증가폭이 더 컸습니다.
+    <b>→ 이벤트 성과의 핵심은 신규 고객보다 기존 고객 재구매였습니다.</b>
+  </div>
+</div>
+
+<!-- ⑤ 주차별 주요 키워드 상세 변화 -->
+<div class="section">
+  <div class="section-hdr">
+    <span class="section-num">⑤</span>
+    <h2>주차별 브랜드 키워드 트렌드 — 주요 검색어가 주마다 어떻게 변했나?</h2>
+  </div>
+  <div class="sub">방문 기여가 높은 TOP 5 브랜드 키워드를 주차별로 추적합니다.</div>
+
+  <div class="easy">
+    <b>이 차트에서 볼 것:</b> 특정 키워드가 이벤트 주에 갑자기 올랐다가 다음 주에 내려가면
+    → 이벤트 기간에만 검색이 몰린 것입니다. 꾸준히 유지되면 → 진짜 브랜드 인지도가 올라간 것입니다.
+  </div>
+
+  <div class="chart-wrap-tall">
+    <canvas id="chartBrandKw"></canvas>
+  </div>
+
+  <div class="insight">
+    <b>결론:</b> 브랜드 키워드 유입은 이벤트 주에 전반적으로 올랐다가, 이벤트 종료 후 정상화됩니다.
+    이벤트 이후에도 유입이 유지되는 키워드가 있다면 → 이벤트가 브랜드 인지도 상승으로 이어진 것입니다.
+    <b>현재 데이터(04/13 2일치)로는 이벤트 후 브랜드 검색이 정상화 초기 단계입니다.</b>
+  </div>
+</div>
+
+<!-- ⑥ 이벤트 주 신규 유입 키워드 -->
+<div class="section">
+  <div class="section-hdr">
+    <span class="section-num">⑥</span>
+    <h2>이벤트 주 신규 키워드 — 이벤트 기간에만 처음 등장한 검색어들</h2>
+  </div>
+  <div class="sub">04/06~04/12 이벤트 주에 처음 등장한 키워드를 유입 순으로 보여줍니다.</div>
+
+  <div class="easy">
+    <b>왜 중요한가?</b> 이벤트가 새로운 검색어를 만들어냈다면 → 이벤트가 끝난 후에도 그 키워드가 계속 검색될 수 있습니다.
+    반대로 이벤트 전에도 있던 키워드만 급증했다면 → 이벤트는 기존 수요를 끌어당긴 것입니다.
+  </div>
+
+  <table>
+    <thead>
+      <tr><th>키워드</th><th>유형</th><th>방문</th><th>구매</th><th>매출</th><th>처음 등장</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td style="font-weight:600;">동탄스타필드2층마사지스틱</td>
+        <td><span class="badge b-일반">일반</span></td>
+        <td>5</td>
+        <td>0</td>
+        <td style="text-align:right;color:#aaa;">0원</td>
+        <td><span class="badge b-new">이벤트 신규</span></td>
+      </tr>
+      <tr>
+        <td style="font-weight:600;">바리바디ems손목마사지</td>
+        <td><span class="badge b-브랜드">브랜드</span></td>
+        <td>5</td>
+        <td>0</td>
+        <td style="text-align:right;color:#aaa;">0원</td>
+        <td><span class="badge b-new">이벤트 신규</span></td>
+      </tr>
+      <tr>
+        <td style="font-weight:600;">윤은혜릴렉스스틱</td>
+        <td><span class="badge b-일반">일반</span></td>
+        <td>3</td>
+        <td>0</td>
+        <td style="text-align:right;color:#aaa;">0원</td>
+        <td><span class="badge b-new">이벤트 신규</span></td>
+      </tr>
+      <tr>
+        <td style="font-weight:600;">바리바디릴렉스틱오늘의특가</td>
+        <td><span class="badge b-브랜드">브랜드</span></td>
+        <td>3</td>
+        <td>0</td>
+        <td style="text-align:right;color:#aaa;">0원</td>
+        <td><span class="badge b-new">이벤트 신규</span></td>
+      </tr>
+      <tr>
+        <td style="font-weight:600;">바리바디마사지스틱핑크</td>
+        <td><span class="badge b-브랜드">브랜드</span></td>
+        <td>3</td>
+        <td>0</td>
+        <td style="text-align:right;color:#aaa;">0원</td>
+        <td><span class="badge b-new">이벤트 신규</span></td>
+      </tr>
+      <tr>
+        <td style="font-weight:600;">동탄마사지스틱</td>
+        <td><span class="badge b-일반">일반</span></td>
+        <td>3</td>
+        <td>0</td>
+        <td style="text-align:right;color:#aaa;">0원</td>
+        <td><span class="badge b-new">이벤트 신규</span></td>
+      </tr>
+      <tr>
+        <td style="font-weight:600;">저주파ems손목마사지</td>
+        <td><span class="badge b-일반">일반</span></td>
+        <td>3</td>
+        <td>1</td>
+        <td style="text-align:right;font-weight:700;">7만원</td>
+        <td><span class="badge b-new">이벤트 신규</span></td>
+      </tr>
+      <tr>
+        <td style="font-weight:600;">조권맛사지기구</td>
+        <td><span class="badge b-일반">일반</span></td>
+        <td>3</td>
+        <td>1</td>
+        <td style="text-align:right;font-weight:700;">4만원</td>
+        <td><span class="badge b-new">이벤트 신규</span></td>
+      </tr>
+      <tr>
+        <td style="font-weight:600;">플링바이벤트</td>
+        <td><span class="badge b-일반">일반</span></td>
+        <td>3</td>
+        <td>0</td>
+        <td style="text-align:right;color:#aaa;">0원</td>
+        <td><span class="badge b-new">이벤트 신규</span></td>
+      </tr>
+      <tr>
+        <td style="font-weight:600;">힘줄염손목마사지기</td>
+        <td><span class="badge b-일반">일반</span></td>
+        <td>2</td>
+        <td>0</td>
+        <td style="text-align:right;color:#aaa;">0원</td>
+        <td><span class="badge b-new">이벤트 신규</span></td>
+      </tr>
+      <tr>
+        <td style="font-weight:600;">바리바디릴렉스틱핫딜</td>
+        <td><span class="badge b-브랜드">브랜드</span></td>
+        <td>2</td>
+        <td>0</td>
+        <td style="text-align:right;color:#aaa;">0원</td>
+        <td><span class="badge b-new">이벤트 신규</span></td>
+      </tr>
+      <tr>
+        <td style="font-weight:600;">마사지롤러허벅지마사지주고코리아</td>
+        <td><span class="badge b-일반">일반</span></td>
+        <td>2</td>
+        <td>0</td>
+        <td style="text-align:right;color:#aaa;">0원</td>
+        <td><span class="badge b-new">이벤트 신규</span></td>
+      </tr>
+      <tr>
+        <td style="font-weight:600;">터널증후군손마사지</td>
+        <td><span class="badge b-일반">일반</span></td>
+        <td>2</td>
+        <td>0</td>
+        <td style="text-align:right;color:#aaa;">0원</td>
+        <td><span class="badge b-new">이벤트 신규</span></td>
+      </tr>
+      <tr>
+        <td style="font-weight:600;">재활치료마사지봉</td>
+        <td><span class="badge b-일반">일반</span></td>
+        <td>2</td>
+        <td>0</td>
+        <td style="text-align:right;color:#aaa;">0원</td>
+        <td><span class="badge b-new">이벤트 신규</span></td>
+      </tr>
+      <tr>
+        <td style="font-weight:600;">올인원바리바디</td>
+        <td><span class="badge b-브랜드">브랜드</span></td>
+        <td>2</td>
+        <td>1</td>
+        <td style="text-align:right;font-weight:700;">2만원</td>
+        <td><span class="badge b-new">이벤트 신규</span></td>
+      </tr>
+      <tr>
+        <td style="font-weight:600;">인포디플러스하이드로비타겔</td>
+        <td><span class="badge b-일반">일반</span></td>
+        <td>2</td>
+        <td>0</td>
+        <td style="text-align:right;color:#aaa;">0원</td>
+        <td><span class="badge b-new">이벤트 신규</span></td>
+      </tr>
+      <tr>
+        <td style="font-weight:600;">요추근이완찜질기</td>
+        <td><span class="badge b-일반">일반</span></td>
+        <td>2</td>
+        <td>0</td>
+        <td style="text-align:right;color:#aaa;">0원</td>
+        <td><span class="badge b-new">이벤트 신규</span></td>
+      </tr>
+      <tr>
+        <td style="font-weight:600;">바리바디릴렉스틱휴대용</td>
+        <td><span class="badge b-브랜드">브랜드</span></td>
+        <td>2</td>
+        <td>0</td>
+        <td style="text-align:right;font-weight:700;">3만원</td>
+        <td><span class="badge b-new">이벤트 신규</span></td>
+      </tr>
+      <tr>
+        <td style="font-weight:600;">울산마사지스틱</td>
+        <td><span class="badge b-일반">일반</span></td>
+        <td>2</td>
+        <td>0</td>
+        <td style="text-align:right;color:#aaa;">0원</td>
+        <td><span class="badge b-new">이벤트 신규</span></td>
+      </tr>
+      <tr>
+        <td style="font-weight:600;">복지용구허리마사지기</td>
+        <td><span class="badge b-일반">일반</span></td>
+        <td>2</td>
+        <td>0</td>
+        <td style="text-align:right;color:#aaa;">0원</td>
+        <td><span class="badge b-new">이벤트 신규</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="insight">
+    <b>해석:</b> 이벤트 주에 새로 등장한 키워드 대부분은 이벤트 관련 복합 검색어(예: "바리바디릴렉스틱루피")입니다.
+    이러한 키워드는 이벤트가 끝나면 검색량이 줄어드는 것이 일반적이지만,
+    루피 콜라보 관련 키워드는 이벤트 후에도 소량 지속되고 있어 인지도 잔류 효과가 있습니다.
+  </div>
+</div>
+
+<script>
+const LAUNCH_IDX = 13;
+const EVENT_IDX  = 14;
+const TIMELINE_LAUNCH = 13;
+const TIMELINE_EVENT  = 14;
+
+const verticalLinePlugin = {
+  id: 'vertLine',
+  afterDraw(chart, args, opts) {
+    if (!opts || !opts.lines) return;
+    const ctx = chart.ctx;
+    const yAxis = chart.scales.y;
+    opts.lines.forEach(({idx, color, label}) => {
+      const x = chart.getDatasetMeta(0).data[idx]?.x;
+      if (x == null) return;
+      ctx.save();
+      ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.setLineDash([5,4]);
+      ctx.beginPath(); ctx.moveTo(x, yAxis.top); ctx.lineTo(x, yAxis.bottom); ctx.stroke();
+      ctx.fillStyle = color; ctx.font = 'bold 11px sans-serif';
+      ctx.fillText(label, x+4, yAxis.top+14);
+      ctx.restore();
+    });
+  }
+};
+Chart.register(verticalLinePlugin);
+
+// ① 루피 키워드 타임라인
+new Chart(document.getElementById('chartTimeline'), {
+  type: 'bar',
+  data: {
+    labels: ["12/29", "01/05", "01/12", "01/19", "01/26", "02/02", "02/09", "02/16", "02/23", "03/02", "03/09", "03/16", "03/23", "03/30", "04/06", "04/13"],
+    datasets: [
+      {label:'루피 키워드 방문수', data:[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 3.0, 2.0, 4.0, 0.0, 2.0, 4.0],
+       backgroundColor:'rgba(155,89,182,0.7)', yAxisID:'y'},
+      {label:'이번주 신규 루피 키워드 수', data:[0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 2, 1, 3, 0, 1, 2],
+       type:'line', borderColor:'#e74c3c', backgroundColor:'#e74c3c',
+       pointRadius:5, pointBackgroundColor:'#e74c3c', yAxisID:'y2', tension:0.3},
+      {label:'활성 루피 키워드 총 수', data:[0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 3, 2, 3, 0, 2, 2],
+       type:'line', borderColor:'#f39c12', backgroundColor:'#f39c12',
+       pointRadius:4, pointBackgroundColor:'#f39c12', yAxisID:'y2', tension:0.3, borderDash:[4,3]},
+    ]
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    scales: {
+      y:{position:'left', title:{display:true, text:'루피 키워드 방문수'}, beginAtZero:true},
+      y2:{position:'right', title:{display:true, text:'키워드 개수'}, beginAtZero:true, grid:{drawOnChartArea:false}},
+    },
+    plugins: {
+      legend:{position:'top'},
+      vertLine: {lines: [
+        {idx: TIMELINE_LAUNCH, color:'#e67e22', label:'루피 출시'},
+        {idx: TIMELINE_EVENT,  color:'#e74c3c', label:'이벤트 시작'},
+      ]}
+    }
+  }
+});
+
+// ② 주차별 전체 트렌드
+new Chart(document.getElementById('chartWeeklyMain'), {
+  type: 'bar',
+  data: {
+    labels: ["12/29", "01/05", "01/12", "01/19", "01/26", "02/02", "02/09", "02/16", "02/23", "03/02", "03/09", "03/16", "03/23", "03/30", "04/06", "04/13"],
+    datasets: [
+      {label:'검색어없음', data:[728.0, 1517.0, 1564.0, 1420.0, 1624.0, 1567.0, 2251.0, 1696.0, 1642.0, 1420.0, 1709.0, 1693.0, 1141.0, 1053.0, 2532.0, 988.0], backgroundColor:'rgba(149,165,166,0.75)', stack:'v'},
+      {label:'브랜드', data:[383.0, 804.0, 913.0, 755.0, 859.0, 1033.0, 1333.0, 1201.0, 1130.0, 941.0, 1187.0, 1193.0, 1245.0, 1082.0, 1440.0, 581.0], backgroundColor:'rgba(52,152,219,0.75)', stack:'v'},
+      {label:'루피', data:[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 3.0, 2.0, 4.0, 0.0, 2.0, 4.0], backgroundColor:'rgba(155,89,182,0.9)', stack:'v'},
+      {label:'일반', data:[980.0, 1919.0, 1944.0, 1934.0, 2056.0, 2236.0, 2155.0, 2615.0, 2200.0, 2691.0, 2971.0, 3066.0, 3130.0, 2626.0, 2753.0, 1181.0], backgroundColor:'rgba(46,204,113,0.65)', stack:'v'},
+      {label:'주간 매출(만원)', data:[1011.5654, 2254.7241, 1930.943, 1600.5562, 1872.7479, 2068.066, 2146.249, 2459.4736, 2553.4868, 2258.1743, 2407.2157, 2417.4634, 2509.3794, 2348.4485, 4054.4459, 1197.5496],
+       type:'line', borderColor:'#e74c3c', backgroundColor:'rgba(231,76,60,0.1)',
+       pointRadius:4, yAxisID:'y2', tension:0.4, fill:false},
+    ]
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    scales: {
+      y:{stacked:true, title:{display:true, text:'방문수'}, beginAtZero:true},
+      y2:{position:'right', title:{display:true, text:'매출(만원)'}, beginAtZero:true, grid:{drawOnChartArea:false}},
+    },
+    plugins: {
+      legend:{position:'top'},
+      vertLine: {lines: [
+        {idx: LAUNCH_IDX, color:'#e67e22', label:'루피 출시'},
+        {idx: EVENT_IDX,  color:'#e74c3c', label:'이벤트'},
+      ]}
+    }
+  }
+});
+
+// ③ 주차별 비교 막대 (방문 + 매출)
+new Chart(document.getElementById('chartWeeklyCompare'), {
+  type: 'bar',
+  data: {
+    labels: ["12/29", "01/05", "01/12", "01/19", "01/26", "02/02", "02/09", "02/16", "02/23", "03/02", "03/09", "03/16", "03/23", "03/30", "04/06", "04/13"],
+    datasets: [
+      {label:'주간 방문', data:[2091.0, 4240.0, 4421.0, 4109.0, 4539.0, 4836.0, 5739.0, 5512.0, 4973.0, 5052.0, 5870.0, 5954.0, 5520.0, 4761.0, 6727.0, 2754.0],
+       backgroundColor: ["12/29", "01/05", "01/12", "01/19", "01/26", "02/02", "02/09", "02/16", "02/23", "03/02", "03/09", "03/16", "03/23", "03/30", "04/06", "04/13"].map((w,i) => i>=LAUNCH_IDX&&i<EVENT_IDX ? 'rgba(230,126,34,0.8)' : i>=EVENT_IDX ? 'rgba(231,76,60,0.8)' : 'rgba(52,152,219,0.55)'),
+       yAxisID:'y'},
+      {label:'주간 매출(만원)', data:[1011.5654, 2254.7241, 1930.943, 1600.5562, 1872.7479, 2068.066, 2146.249, 2459.4736, 2553.4868, 2258.1743, 2407.2157, 2417.4634, 2509.3794, 2348.4485, 4054.4459, 1197.5496],
+       type:'line', borderColor:'#2ecc71', pointRadius:4, yAxisID:'y2', tension:0.4},
+    ]
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    scales: {
+      y:{title:{display:true, text:'방문수'}, beginAtZero:true},
+      y2:{position:'right', title:{display:true, text:'매출(만원)'}, beginAtZero:true, grid:{drawOnChartArea:false}},
+    },
+    plugins: {legend:{position:'top'},
+      vertLine: {lines: [
+        {idx: LAUNCH_IDX, color:'#e67e22', label:'루피 출시'},
+        {idx: EVENT_IDX,  color:'#e74c3c', label:'이벤트'},
+      ]}
+    }
+  }
+});
+
+// ④ 키워드 유형별 비율 (100% 스택)
+const typeTotal = [2091.0, 4240.0, 4421.0, 4109.0, 4539.0, 4836.0, 5739.0, 5512.0, 4973.0, 5052.0, 5870.0, 5954.0, 5520.0, 4761.0, 6727.0, 2754.0].map((_,i) =>
+  [383.0, 804.0, 913.0, 755.0, 859.0, 1033.0, 1333.0, 1201.0, 1130.0, 941.0, 1187.0, 1193.0, 1245.0, 1082.0, 1440.0, 581.0][i] + [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 3.0, 2.0, 4.0, 0.0, 2.0, 4.0][i] +
+  [980.0, 1919.0, 1944.0, 1934.0, 2056.0, 2236.0, 2155.0, 2615.0, 2200.0, 2691.0, 2971.0, 3066.0, 3130.0, 2626.0, 2753.0, 1181.0][i] + [728.0, 1517.0, 1564.0, 1420.0, 1624.0, 1567.0, 2251.0, 1696.0, 1642.0, 1420.0, 1709.0, 1693.0, 1141.0, 1053.0, 2532.0, 988.0][i] || 1
+);
+new Chart(document.getElementById('chartKwType'), {
+  type: 'bar',
+  data: {
+    labels: ["12/29", "01/05", "01/12", "01/19", "01/26", "02/02", "02/09", "02/16", "02/23", "03/02", "03/09", "03/16", "03/23", "03/30", "04/06", "04/13"],
+    datasets: [
+      {label:'검색어없음 %', data:[728.0, 1517.0, 1564.0, 1420.0, 1624.0, 1567.0, 2251.0, 1696.0, 1642.0, 1420.0, 1709.0, 1693.0, 1141.0, 1053.0, 2532.0, 988.0].map((v,i)=>+(v/typeTotal[i]*100).toFixed(1)),
+       backgroundColor:'rgba(149,165,166,0.8)', stack:'s'},
+      {label:'브랜드 %', data:[383.0, 804.0, 913.0, 755.0, 859.0, 1033.0, 1333.0, 1201.0, 1130.0, 941.0, 1187.0, 1193.0, 1245.0, 1082.0, 1440.0, 581.0].map((v,i)=>+(v/typeTotal[i]*100).toFixed(1)),
+       backgroundColor:'rgba(52,152,219,0.8)', stack:'s'},
+      {label:'루피 %', data:[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 3.0, 2.0, 4.0, 0.0, 2.0, 4.0].map((v,i)=>+(v/typeTotal[i]*100).toFixed(1)),
+       backgroundColor:'rgba(155,89,182,0.9)', stack:'s'},
+      {label:'일반 %', data:[980.0, 1919.0, 1944.0, 1934.0, 2056.0, 2236.0, 2155.0, 2615.0, 2200.0, 2691.0, 2971.0, 3066.0, 3130.0, 2626.0, 2753.0, 1181.0].map((v,i)=>+(v/typeTotal[i]*100).toFixed(1)),
+       backgroundColor:'rgba(46,204,113,0.75)', stack:'s'},
+    ]
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    scales: {
+      y:{stacked:true, max:100, title:{display:true, text:'비율 (%)'}},
+    },
+    plugins: {legend:{position:'top'},
+      tooltip:{callbacks:{label: ctx => ctx.dataset.label+': '+ctx.raw+'%'}},
+      vertLine: {lines: [
+        {idx: LAUNCH_IDX, color:'#e67e22', label:'루피 출시'},
+        {idx: EVENT_IDX,  color:'#e74c3c', label:'이벤트'},
+      ]}
+    }
+  }
+});
+
+// ⑤ 브랜드 키워드 주차별 트렌드
+new Chart(document.getElementById('chartBrandKw'), {
+  type: 'line',
+  data: {
+    labels: ["12/29", "01/05", "01/12", "01/19", "01/26", "02/02", "02/09", "02/16", "02/23", "03/02", "03/09", "03/16", "03/23", "03/30", "04/06", "04/13"],
+    datasets: [
+      {label: "\ubc14\ub9ac\ubc14\ub514", data: [56.0, 128.0, 189.0, 146.0, 193.0, 244.0, 453.0, 347.0, 301.0, 219.0, 316.0, 315.0, 340.0, 271.0, 383.0, 136.0], borderColor: "#3498db", backgroundColor: "#3498db22", pointRadius: 4, tension: 0.3},
+      {label: "\ubc14\ub9ac\ubc14\ub514\ub9b4\ub809\uc2a4\ud2f1", data: [46.0, 132.0, 115.0, 87.0, 203.0, 203.0, 196.0, 240.0, 194.0, 177.0, 263.0, 299.0, 275.0, 225.0, 378.0, 151.0], borderColor: "#e74c3c", backgroundColor: "#e74c3c22", pointRadius: 4, tension: 0.3},
+      {label: "\ub9b4\ub809\uc2a4\ud2f1", data: [139.0, 208.0, 269.0, 203.0, 171.0, 198.0, 244.0, 232.0, 191.0, 162.0, 220.0, 169.0, 171.0, 141.0, 170.0, 85.0], borderColor: "#2ecc71", backgroundColor: "#2ecc7122", pointRadius: 4, tension: 0.3},
+      {label: "\ubc14\ub9ac\ubc14\ub514\ub9c8\uc0ac\uc9c0\uc2a4\ud2f1", data: [35.0, 81.0, 60.0, 88.0, 60.0, 49.0, 54.0, 64.0, 75.0, 46.0, 19.0, 49.0, 39.0, 34.0, 89.0, 32.0], borderColor: "#f39c12", backgroundColor: "#f39c1222", pointRadius: 4, tension: 0.3},
+      {label: "\ubc14\ub9ac\ubc14\ub514\uc190\ubaa9", data: [0.0, 0.0, 0.0, 4.0, 1.0, 4.0, 26.0, 36.0, 20.0, 36.0, 17.0, 26.0, 30.0, 34.0, 59.0, 23.0], borderColor: "#9b59b6", backgroundColor: "#9b59b622", pointRadius: 4, tension: 0.3}
+    ]
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    scales: {
+      y:{title:{display:true, text:'주간 방문수'}, beginAtZero:true}
+    },
+    plugins: {legend:{position:'top'},
+      vertLine: {lines: [
+        {idx: LAUNCH_IDX, color:'#e67e22', label:'루피 출시'},
+        {idx: EVENT_IDX,  color:'#e74c3c', label:'이벤트'},
+      ]}
+    }
+  }
+});
+</script>
+</body>
+</html>

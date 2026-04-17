@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>스마트스토어 키워드 주차별 성과</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{--blue:#3498db;--red:#e74c3c;--green:#2ecc71;--orange:#f39c12;--purple:#9b59b6;--dark:#2c3e50;--bg:#f0f2f5;--border:#e1e4e8;}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;}
+body{background:var(--bg);color:var(--dark);padding:24px;}
+.pt{font-size:26px;font-weight:700;margin-bottom:4px;}
+.ps{font-size:13px;color:#888;margin-bottom:28px;}
+.section{background:#fff;border-radius:12px;padding:24px;margin-bottom:24px;border:1px solid var(--border);}
+.shdr{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+.snum{background:var(--dark);color:#fff;border-radius:6px;padding:3px 9px;font-size:12px;font-weight:700;}
+h2{font-size:18px;font-weight:700;}
+.sub{font-size:13px;color:#888;margin-bottom:16px;margin-top:4px;}
+.easy{background:#f8f9fa;border:1px dashed #ccc;padding:10px 14px;border-radius:8px;margin:12px 0;font-size:13px;color:#555;line-height:1.7;}
+.insight{background:#eaf4fb;border-left:4px solid var(--blue);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0;font-size:13px;line-height:1.8;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0;}
+.inner{background:#f8f9fa;border-radius:8px;padding:14px;}
+.ititle{font-size:13px;font-weight:700;margin-bottom:10px;border-bottom:1px solid #e1e4e8;padding-bottom:6px;}
+.cw{position:relative;height:260px;margin:8px 0;}
+.cw-tall{position:relative;height:320px;margin:8px 0;}
+.cw-xl{position:relative;height:380px;margin:8px 0;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{background:#f0f2f5;padding:8px 10px;text-align:left;font-weight:600;font-size:12px;border-bottom:2px solid var(--border);}
+td{padding:6px 10px;border-bottom:1px solid #f0f2f5;}
+tr:hover td{background:#f8f9fa;}
+.badge{display:inline-block;padding:2px 7px;border-radius:10px;font-size:11px;font-weight:600;}
+.brand{background:#e8f4fd;color:#2980b9;}
+.general{background:#e8f8f0;color:#27ae60;}
+.none{background:#f5f5f5;color:#777;}
+.bar-bg{background:#eee;border-radius:4px;height:8px;width:100%;}
+.bar-fill{height:8px;border-radius:4px;}
+.hm-wrap{overflow-x:auto;margin-top:12px;}
+.hm-tbl{border-collapse:collapse;font-size:11px;white-space:nowrap;}
+.hm-tbl th{background:#f0f2f5;padding:6px 8px;font-size:11px;font-weight:600;}
+.hm-tbl td{padding:5px 8px;text-align:center;font-weight:700;border:1px solid #eee;}
+.rank1{background:#1abc9c;color:#fff;} .rank2{background:#3498db;color:#fff;}
+.rank3{background:#9b59b6;color:#fff;} .rank4{background:#f39c12;color:#fff;}
+.rank5{background:#e67e22;color:#fff;} .rankx{background:#f8f9fa;color:#bbb;}
+.kpi-row{display:flex;gap:12px;margin:16px 0;flex-wrap:wrap;}
+.kpi{background:#f8f9fa;border-radius:10px;padding:14px 20px;text-align:center;border:1px solid var(--border);flex:1;min-width:120px;}
+.kpi .lbl{font-size:11px;color:#888;margin-bottom:4px;}
+.kpi .val{font-size:20px;font-weight:700;}
+.kpi .sub2{font-size:11px;color:#aaa;margin-top:2px;}
+</style>
+</head>
+<body>
+<div class="pt">📊 스마트스토어 키워드 주차별 성과 분析</div>
+<div class="ps">기간: 2026.01.05 ~ 2026.04.15 (15주) | 유입·매출·CVR 기준 키워드 통합 분析</div>
+
+<div class="kpi-row">
+  <div class="kpi"><div class="lbl">총 유입</div><div class="val">7만</div><div class="sub2">15주 합산</div></div>
+  <div class="kpi"><div class="lbl">총 매출</div><div class="val">3.4억</div><div class="sub2">14일 기여도</div></div>
+  <div class="kpi"><div class="lbl">총 구매</div><div class="val">5,926</div><div class="sub2">건</div></div>
+  <div class="kpi"><div class="lbl">평균 CVR</div><div class="val">7.9%</div><div class="sub2">유입당 구매율</div></div>
+  <div class="kpi"><div class="lbl">총 키워드 수</div><div class="val">3,287</div><div class="sub2">고유 검색어</div></div>
+</div>
+
+<div class="section">
+  <div class="shdr"><span class="snum">①</span><h2>주차별 전체 유입·매출 트렌드</h2></div>
+  <div class="sub">매주 스마트스토어에 들어온 총 방문자 수와 매출을 키워드 유형별로 쌓아서 봅니다.</div>
+  <div class="easy">
+    <span class="badge brand">브랜드</span> "바리바디", "릴렉스틱" 등 직접 검색 &nbsp;
+    <span class="badge general">일반</span> "마사지스틱", "손목마사지기" 등 카테고리 검색 &nbsp;
+    <span class="badge none">검색어없음</span> 찜·최근본·앱 등<br>
+    막대 높이 = 방문자 수, 빨간 선 = 해당 주 매출
+  </div>
+  <div class="cw-tall"><canvas id="cWeeklyMain"></canvas></div>
+  <div class="insight"><b>흐름:</b> 일반 키워드(마사지스틱 등)가 전체 유입의 최대 비중을 차지하며, 매출은 유입과 대체로 비례합니다. 이벤트 주에는 유입보다 매출 증가폭이 더 크게 나타납니다.</div>
+</div>
+
+<div class="section">
+  <div class="shdr"><span class="snum">②</span><h2>핵심 키워드 주차별 유입 추이 — TOP 12 키워드</h2></div>
+  <div class="sub">유입 기준 상위 12개 키워드(검색어없음 제외)의 주간 유입 변화를 선으로 추적합니다.</div>
+  <div class="easy"><b>꾸준히 높은 선</b> = 안정적 핵심 키워드 &nbsp;|&nbsp; <b>특정 주 급등</b> = 이벤트·시즌 반응 &nbsp;|&nbsp; <b>점점 상승</b> = 성장 중인 수요</div>
+  <div class="cw-xl"><canvas id="cKwTrend"></canvas></div>
+</div>
+
+<div class="section">
+  <div class="shdr"><span class="snum">③</span><h2>핵심 키워드 주차별 매출 추이</h2></div>
+  <div class="sub">같은 TOP 12 키워드의 주차별 매출(만원) 변화입니다. 유입은 적어도 매출이 높은 고효율 키워드를 찾을 수 있습니다.</div>
+  <div class="cw-xl"><canvas id="cKwRev"></canvas></div>
+  <div class="insight"><b>유입 vs 매출 괴리:</b> 유입 순위가 높아도 매출 기여가 낮으면 전환 개선이 필요합니다. 반대로 유입은 적어도 매출이 높은 브랜드 복합 키워드는 구매 의도가 강한 방문자입니다.</div>
+</div>
+
+<div class="section">
+  <div class="shdr"><span class="snum">④</span><h2>전체 기간 키워드 성과 순위</h2></div>
+  <div class="sub">15주 전체 합산 키워드별 성과 — 유입 TOP 30 / CVR TOP 20</div>
+  <div class="easy"><b>CVR(구매율)이 높은 키워드</b>는 이미 살 마음이 있는 사람이 검색하는 키워드입니다. 이런 키워드에 광고를 집중하면 효율이 좋습니다.</div>
+  <div class="grid2">
+    <div class="inner">
+      <div class="ititle">유입 TOP 30</div>
+      <table><thead><tr><th>#</th><th>키워드</th><th>유형</th><th>유입</th><th>매출</th><th>CVR</th></tr></thead>
+      <tbody><tr><td style="color:#aaa;font-size:11px;">1</td><td style="font-weight:700;">(검색어 없음)</td><td><span class="badge none">검색어없음</span></td><td><div style="font-size:12px;margin-bottom:2px;">23,817</div><div class="bar-bg"><div class="bar-fill" style="width:100%;background:#95a5a6;"></div></div></td><td style="font-size:12px;">9451만</td><td style="font-weight:700;color:#e67e22;">7.1%</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">2</td><td style="font-weight:700;">마사지스틱</td><td><span class="badge general">일반</span></td><td><div style="font-size:12px;margin-bottom:2px;">13,125</div><div class="bar-bg"><div class="bar-fill" style="width:55%;background:#3498db;"></div></div></td><td style="font-size:12px;">7405만</td><td style="font-weight:700;color:#27ae60;">10.6%</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">3</td><td style="font-weight:700;">바리바디</td><td><span class="badge brand">브랜드</span></td><td><div style="font-size:12px;margin-bottom:2px;">3,981</div><div class="bar-bg"><div class="bar-fill" style="width:17%;background:#9b59b6;"></div></div></td><td style="font-size:12px;">2166만</td><td style="font-weight:700;color:#e67e22;">9.6%</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">4</td><td style="font-weight:400;">손목마사지기</td><td><span class="badge general">일반</span></td><td><div style="font-size:12px;margin-bottom:2px;">3,740</div><div class="bar-bg"><div class="bar-fill" style="width:16%;background:#3498db;"></div></div></td><td style="font-size:12px;">1396만</td><td style="font-weight:700;color:#7f8c8d;">4.3%</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">5</td><td style="font-weight:400;">바리바디릴렉스틱</td><td><span class="badge brand">브랜드</span></td><td><div style="font-size:12px;margin-bottom:2px;">3,138</div><div class="bar-bg"><div class="bar-fill" style="width:13%;background:#9b59b6;"></div></div></td><td style="font-size:12px;">2406만</td><td style="font-weight:700;color:#27ae60;">13.6%</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">6</td><td style="font-weight:400;">릴렉스틱</td><td><span class="badge brand">브랜드</span></td><td><div style="font-size:12px;margin-bottom:2px;">2,834</div><div class="bar-bg"><div class="bar-fill" style="width:12%;background:#9b59b6;"></div></div></td><td style="font-size:12px;">1408만</td><td style="font-weight:700;color:#e67e22;">8.6%</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">7</td><td style="font-weight:400;">마사지봉</td><td><span class="badge general">일반</span></td><td><div style="font-size:12px;margin-bottom:2px;">2,513</div><div class="bar-bg"><div class="bar-fill" style="width:11%;background:#3498db;"></div></div></td><td style="font-size:12px;">1080만</td><td style="font-weight:700;color:#e67e22;">7.9%</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">8</td><td style="font-weight:400;">마사지롤러</td><td><span class="badge general">일반</span></td><td><div style="font-size:12px;margin-bottom:2px;">1,023</div><div class="bar-bg"><div class="bar-fill" style="width:4%;background:#3498db;"></div></div></td><td style="font-size:12px;">469만</td><td style="font-weight:700;color:#e67e22;">8.6%</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">9</td><td style="font-weight:400;">마사지봉스틱</td><td><span class="badge general">일반</span></td><td><div style="font-size:12px;margin-bottom:2px;">870</div><div class="bar-bg"><div class="bar-fill" style="width:4%;background:#3498db;"></div></div></td><td style="font-size:12px;">378만</td><td style="font-weight:700;color:#e67e22;">8.0%</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">10</td><td style="font-weight:400;">바리바디마사지스틱</td><td><span class="badge brand">브랜드</span></td><td><div style="font-size:12px;margin-bottom:2px;">839</div><div class="bar-bg"><div class="bar-fill" style="width:4%;background:#9b59b6;"></div></div></td><td style="font-size:12px;">664만</td><td style="font-weight:700;color:#27ae60;">14.1%</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">11</td><td style="font-weight:400;">맛사지봉</td><td><span class="badge general">일반</span></td><td><div style="font-size:12px;margin-bottom:2px;">567</div><div class="bar-bg"><div class="bar-fill" style="width:2%;background:#3498db;"></div></div></td><td style="font-size:12px;">195만</td><td style="font-weight:700;color:#e67e22;">5.8%</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">12</td><td style="font-weight:400;">허리마사지기</td><td><span class="badge general">일반</span></td><td><div style="font-size:12px;margin-bottom:2px;">436</div><div class="bar-bg"><div class="bar-fill" style="width:2%;background:#3498db;"></div></div></td><td style="font-size:12px;">108만</td><td style="font-weight:700;color:#7f8c8d;">1.6%</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">13</td><td style="font-weight:400;">릴렉스스틱</td><td><span class="badge general">일반</span></td><td><div style="font-size:12px;margin-bottom:2px;">331</div><div class="bar-bg"><div class="bar-fill" style="width:1%;background:#3498db;"></div></div></td><td style="font-size:12px;">170만</td><td style="font-weight:700;color:#27ae60;">10.3%</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">14</td><td style="font-weight:400;">바리바디손목</td><td><span class="badge brand">브랜드</span></td><td><div style="font-size:12px;margin-bottom:2px;">316</div><div class="bar-bg"><div class="bar-fill" style="width:1%;background:#9b59b6;"></div></div></td><td style="font-size:12px;">201만</td><td style="font-weight:700;color:#e67e22;">8.5%</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">15</td><td style="font-weight:400;">바리바디올인원</td><td><span class="badge brand">브랜드</span></td><td><div style="font-size:12px;margin-bottom:2px;">299</div><div class="bar-bg"><div class="bar-fill" style="width:1%;background:#9b59b6;"></div></div></td><td style="font-size:12px;">188만</td><td style="font-weight:700;color:#27ae60;">17.7%</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">16</td><td style="font-weight:400;">barybody</td><td><span class="badge brand">브랜드</span></td><td><div style="font-size:12px;margin-bottom:2px;">297</div><div class="bar-bg"><div class="bar-fill" style="width:1%;background:#9b59b6;"></div></div></td><td style="font-size:12px;">126만</td><td style="font-weight:700;color:#e67e22;">8.1%</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">17</td><td style="font-weight:400;">바디바리</td><td><span class="badge general">일반</span></td><td><div style="font-size:12px;margin-bottom:2px;">295</div><div class="bar-bg"><div class="bar-fill" style="width:1%;background:#3498db;"></div></div></td><td style="font-size:12px;">160만</td><td style="font-weight:700;color:#e67e22;">7.5%</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">18</td><td style="font-weight:400;">손목마사지</td><td><span class="badge general">일반</span></td><td><div style="font-size:12px;margin-bottom:2px;">284</div><div class="bar-bg"><div class="bar-fill" style="width:1%;background:#3498db;"></div></div></td><td style="font-size:12px;">108만</td><td style="font-weight:700;color:#7f8c8d;">4.9%</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">19</td><td style="font-weight:400;">바리바디ems</td><td><span class="badge brand">브랜드</span></td><td><div style="font-size:12px;margin-bottom:2px;">269</div><div class="bar-bg"><div class="bar-fill" style="width:1%;background:#9b59b6;"></div></div></td><td style="font-size:12px;">77만</td><td style="font-weight:700;color:#7f8c8d;">2.6%</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">20</td><td style="font-weight:400;">ems손목마사지기</td><td><span class="badge general">일반</span></td><td><div style="font-size:12px;margin-bottom:2px;">266</div><div class="bar-bg"><div class="bar-fill" style="width:1%;background:#3498db;"></div></div></td><td style="font-size:12px;">79만</td><td style="font-weight:700;color:#7f8c8d;">3.0%</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">21</td><td style="font-weight:400;">조권마사지스틱</td><td><span class="badge general">일반</span></td><td><div style="font-size:12px;margin-bottom:2px;">254</div><div class="bar-bg"><div class="bar-fill" style="width:1%;background:#3498db;"></div></div></td><td style="font-size:12px;">157만</td><td style="font-weight:700;color:#27ae60;">11.0%</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">22</td><td style="font-weight:400;">맛사지스틱</td><td><span class="badge general">일반</span></td><td><div style="font-size:12px;margin-bottom:2px;">252</div><div class="bar-bg"><div class="bar-fill" style="width:1%;background:#3498db;"></div></div></td><td style="font-size:12px;">85만</td><td style="font-weight:700;color:#e67e22;">6.0%</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">23</td><td style="font-weight:400;">종아리마사지롤러</td><td><span class="badge general">일반</span></td><td><div style="font-size:12px;margin-bottom:2px;">241</div><div class="bar-bg"><div class="bar-fill" style="width:1%;background:#3498db;"></div></div></td><td style="font-size:12px;">97만</td><td style="font-weight:700;color:#e67e22;">8.3%</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">24</td><td style="font-weight:400;">바디괄사</td><td><span class="badge general">일반</span></td><td><div style="font-size:12px;margin-bottom:2px;">238</div><div class="bar-bg"><div class="bar-fill" style="width:1%;background:#3498db;"></div></div></td><td style="font-size:12px;">20만</td><td style="font-weight:700;color:#7f8c8d;">1.7%</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">25</td><td style="font-weight:400;">손목안마기</td><td><span class="badge general">일반</span></td><td><div style="font-size:12px;margin-bottom:2px;">229</div><div class="bar-bg"><div class="bar-fill" style="width:1%;background:#3498db;"></div></div></td><td style="font-size:12px;">91만</td><td style="font-weight:700;color:#7f8c8d;">3.9%</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">26</td><td style="font-weight:400;">목마사지기</td><td><span class="badge general">일반</span></td><td><div style="font-size:12px;margin-bottom:2px;">223</div><div class="bar-bg"><div class="bar-fill" style="width:1%;background:#3498db;"></div></div></td><td style="font-size:12px;">32만</td><td style="font-weight:700;color:#7f8c8d;">3.1%</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">27</td><td style="font-weight:400;">바디바디</td><td><span class="badge general">일반</span></td><td><div style="font-size:12px;margin-bottom:2px;">208</div><div class="bar-bg"><div class="bar-fill" style="width:1%;background:#3498db;"></div></div></td><td style="font-size:12px;">69만</td><td style="font-weight:700;color:#7f8c8d;">4.8%</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">28</td><td style="font-weight:400;">팔목마사지</td><td><span class="badge general">일반</span></td><td><div style="font-size:12px;margin-bottom:2px;">203</div><div class="bar-bg"><div class="bar-fill" style="width:1%;background:#3498db;"></div></div></td><td style="font-size:12px;">120만</td><td style="font-weight:700;color:#e67e22;">5.9%</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">29</td><td style="font-weight:400;">손목보호대</td><td><span class="badge general">일반</span></td><td><div style="font-size:12px;margin-bottom:2px;">194</div><div class="bar-bg"><div class="bar-fill" style="width:1%;background:#3498db;"></div></div></td><td style="font-size:12px;">15만</td><td style="font-weight:700;color:#7f8c8d;">1.0%</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">30</td><td style="font-weight:400;">복부마사지기</td><td><span class="badge general">일반</span></td><td><div style="font-size:12px;margin-bottom:2px;">191</div><div class="bar-bg"><div class="bar-fill" style="width:1%;background:#3498db;"></div></div></td><td style="font-size:12px;">29만</td><td style="font-weight:700;color:#7f8c8d;">1.6%</td></tr>
+</tbody></table>
+    </div>
+    <div class="inner">
+      <div class="ititle">CVR TOP 20 (유입 50회 이상)</div>
+      <table><thead><tr><th>#</th><th>키워드</th><th>유형</th><th>CVR</th><th>유입</th><th>매출</th></tr></thead>
+      <tbody><tr><td style="color:#aaa;font-size:11px;">1</td><td style="font-weight:700;">바리바디올인원마사지기</td><td><span class="badge brand">브랜드</span></td><td style="font-weight:700;color:#27ae60;">27.5%</td><td style="font-size:12px;">80</td><td style="font-size:12px;">85만</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">2</td><td style="font-weight:700;">바리바디릴렉스틱마사지스틱</td><td><span class="badge brand">브랜드</span></td><td style="font-weight:700;color:#27ae60;">23.9%</td><td style="font-size:12px;">92</td><td style="font-size:12px;">116만</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">3</td><td style="font-weight:700;">바리바디허리마사지기</td><td><span class="badge brand">브랜드</span></td><td style="font-weight:700;color:#27ae60;">22.2%</td><td style="font-size:12px;">90</td><td style="font-size:12px;">270만</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">4</td><td style="font-weight:400;">바리바디올인원</td><td><span class="badge brand">브랜드</span></td><td style="font-weight:700;color:#27ae60;">17.7%</td><td style="font-size:12px;">299</td><td style="font-size:12px;">188만</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">5</td><td style="font-weight:400;">바리바디릴렉스틱볼</td><td><span class="badge brand">브랜드</span></td><td style="font-weight:700;color:#27ae60;">17.2%</td><td style="font-size:12px;">64</td><td style="font-size:12px;">52만</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">6</td><td style="font-weight:400;">바리바디마사지볼</td><td><span class="badge brand">브랜드</span></td><td style="font-weight:700;color:#27ae60;">16.2%</td><td style="font-size:12px;">167</td><td style="font-size:12px;">102만</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">7</td><td style="font-weight:400;">릴렉스틱볼</td><td><span class="badge brand">브랜드</span></td><td style="font-weight:700;color:#27ae60;">16.0%</td><td style="font-size:12px;">106</td><td style="font-size:12px;">57만</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">8</td><td style="font-weight:400;">바리바디마사지스틱</td><td><span class="badge brand">브랜드</span></td><td style="font-weight:700;color:#e67e22;">14.1%</td><td style="font-size:12px;">839</td><td style="font-size:12px;">664만</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">9</td><td style="font-weight:400;">바리바디릴렉스틱</td><td><span class="badge brand">브랜드</span></td><td style="font-weight:700;color:#e67e22;">13.6%</td><td style="font-size:12px;">3,138</td><td style="font-size:12px;">2406만</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">10</td><td style="font-weight:400;">종아리마사지스틱</td><td><span class="badge general">일반</span></td><td style="font-weight:700;color:#e67e22;">13.3%</td><td style="font-size:12px;">143</td><td style="font-size:12px;">87만</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">11</td><td style="font-weight:400;">손목찜질기</td><td><span class="badge general">일반</span></td><td style="font-weight:700;color:#e67e22;">13.0%</td><td style="font-size:12px;">54</td><td style="font-size:12px;">54만</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">12</td><td style="font-weight:400;">목마사지</td><td><span class="badge general">일반</span></td><td style="font-weight:700;color:#e67e22;">12.0%</td><td style="font-size:12px;">50</td><td style="font-size:12px;">22만</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">13</td><td style="font-weight:400;">스틱마사지</td><td><span class="badge general">일반</span></td><td style="font-weight:700;color:#e67e22;">11.3%</td><td style="font-size:12px;">97</td><td style="font-size:12px;">51만</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">14</td><td style="font-weight:400;">조권마사지스틱</td><td><span class="badge general">일반</span></td><td style="font-weight:700;color:#e67e22;">11.0%</td><td style="font-size:12px;">254</td><td style="font-size:12px;">157만</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">15</td><td style="font-weight:400;">올인원마사지기</td><td><span class="badge general">일반</span></td><td style="font-weight:700;color:#e67e22;">10.8%</td><td style="font-size:12px;">65</td><td style="font-size:12px;">22만</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">16</td><td style="font-weight:400;">다리괄사</td><td><span class="badge general">일반</span></td><td style="font-weight:700;color:#e67e22;">10.6%</td><td style="font-size:12px;">66</td><td style="font-size:12px;">38만</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">17</td><td style="font-weight:400;">마사지스틱</td><td><span class="badge general">일반</span></td><td style="font-weight:700;color:#e67e22;">10.6%</td><td style="font-size:12px;">13,125</td><td style="font-size:12px;">7405만</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">18</td><td style="font-weight:400;">릴렉스스틱</td><td><span class="badge general">일반</span></td><td style="font-weight:700;color:#e67e22;">10.3%</td><td style="font-size:12px;">331</td><td style="font-size:12px;">170만</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">19</td><td style="font-weight:400;">마사지스틱롤러</td><td><span class="badge general">일반</span></td><td style="font-weight:700;color:#e67e22;">10.3%</td><td style="font-size:12px;">58</td><td style="font-size:12px;">23만</td></tr>
+<tr><td style="color:#aaa;font-size:11px;">20</td><td style="font-weight:400;">안마스틱</td><td><span class="badge general">일반</span></td><td style="font-weight:700;color:#e67e22;">9.8%</td><td style="font-size:12px;">102</td><td style="font-size:12px;">64만</td></tr>
+</tbody></table>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="shdr"><span class="snum">⑤</span><h2>키워드 효율 분포 — 유입 vs CVR vs 매출 버블차트</h2></div>
+  <div class="sub">X=유입수, Y=CVR, 버블 크기=매출. 오른쪽 위·큰 버블일수록 최고 효율 키워드입니다.</div>
+  <div class="easy">
+    <b>좌상단</b>(유입 적고 CVR 높음) = 숨겨진 고효율 키워드 — 노출 확대 기회 &nbsp;|&nbsp;
+    <b>우상단</b>(유입 많고 CVR 높음) = 핵심 키워드 — 광고 집중 대상 &nbsp;|&nbsp;
+    <b>우하단</b>(유입 많고 CVR 낮음) = 인지용 키워드 — 전환 개선 필요
+  </div>
+  <div class="cw-xl"><canvas id="cBubble"></canvas></div>
+</div>
+
+<div class="section">
+  <div class="shdr"><span class="snum">⑥</span><h2>주차별 키워드 순위 히트맵</h2></div>
+  <div class="sub">각 칸 = 해당 주차에서의 유입 순위. 색이 진할수록 높은 순위. 빈칸(—) = TOP 15 밖.</div>
+  <div class="hm-wrap">
+    <table class="hm-tbl">
+      <thead><tr><th>키워드</th><th>01/05</th><th>01/12</th><th>01/19</th><th>01/26</th><th>02/02</th><th>02/09</th><th>02/16</th><th>02/23</th><th>03/02</th><th>03/09</th><th>03/16</th><th>03/23</th><th>03/30</th><th>04/06</th><th>04/13</th></tr></thead>
+      <tbody><tr><td style="font-weight:700;min-width:130px;">마사지스틱</td>
+<td class="rank1">1</td>
+<td class="rank1">1</td>
+<td class="rank1">1</td>
+<td class="rank1">1</td>
+<td class="rank1">1</td>
+<td class="rank1">1</td>
+<td class="rank1">1</td>
+<td class="rank1">1</td>
+<td class="rank1">1</td>
+<td class="rank1">1</td>
+<td class="rank1">1</td>
+<td class="rank1">1</td>
+<td class="rank1">1</td>
+<td class="rank1">1</td>
+<td class="rank1">1</td>
+</tr>
+<tr><td style="font-weight:700;min-width:130px;">바리바디</td>
+<td class="rank5">5</td>
+<td class="rank3">3</td>
+<td class="rank3">3</td>
+<td class="rank3">3</td>
+<td class="rank2">2</td>
+<td class="rank2">2</td>
+<td class="rank2">2</td>
+<td class="rank2">2</td>
+<td class="rank3">3</td>
+<td class="rank3">3</td>
+<td class="rank3">3</td>
+<td class="rank3">3</td>
+<td class="rank3">3</td>
+<td class="rank2">2</td>
+<td class="rank4">4</td>
+</tr>
+<tr><td style="font-weight:700;min-width:130px;">손목마사지기</td>
+<td class="rankx">—</td>
+<td class="rankx">—</td>
+<td class="rankx">—</td>
+<td class="rankx">—</td>
+<td class="rank3">3</td>
+<td class="rank3">3</td>
+<td class="rank3">3</td>
+<td class="rank3">3</td>
+<td class="rank2">2</td>
+<td class="rank2">2</td>
+<td class="rank2">2</td>
+<td class="rank2">2</td>
+<td class="rank2">2</td>
+<td class="rank4">4</td>
+<td class="rank2">2</td>
+</tr>
+<tr><td style="font-weight:700;min-width:130px;">바리바디릴렉스틱</td>
+<td class="rank4">4</td>
+<td class="rank5">5</td>
+<td style="color:#555;">6</td>
+<td class="rank2">2</td>
+<td class="rank4">4</td>
+<td class="rank5">5</td>
+<td class="rank4">4</td>
+<td class="rank5">5</td>
+<td class="rank4">4</td>
+<td class="rank4">4</td>
+<td class="rank4">4</td>
+<td class="rank4">4</td>
+<td class="rank4">4</td>
+<td class="rank3">3</td>
+<td class="rank3">3</td>
+</tr>
+<tr><td style="font-weight:700;min-width:130px;">릴렉스틱</td>
+<td class="rank2">2</td>
+<td class="rank2">2</td>
+<td class="rank2">2</td>
+<td class="rank4">4</td>
+<td class="rank5">5</td>
+<td class="rank4">4</td>
+<td class="rank5">5</td>
+<td style="color:#555;">6</td>
+<td style="color:#555;">6</td>
+<td class="rank5">5</td>
+<td style="color:#555;">6</td>
+<td style="color:#555;">6</td>
+<td style="color:#555;">6</td>
+<td style="color:#555;">6</td>
+<td class="rank5">5</td>
+</tr>
+<tr><td style="font-weight:700;min-width:130px;">마사지봉</td>
+<td class="rank3">3</td>
+<td class="rank4">4</td>
+<td class="rank4">4</td>
+<td class="rank5">5</td>
+<td style="color:#555;">6</td>
+<td style="color:#555;">6</td>
+<td style="color:#555;">6</td>
+<td class="rank4">4</td>
+<td class="rank5">5</td>
+<td style="color:#555;">6</td>
+<td class="rank5">5</td>
+<td class="rank5">5</td>
+<td class="rank5">5</td>
+<td class="rank5">5</td>
+<td style="color:#555;">6</td>
+</tr>
+<tr><td style="font-weight:700;min-width:130px;">마사지롤러</td>
+<td style="color:#555;">8</td>
+<td style="color:#555;">6</td>
+<td style="color:#555;">7</td>
+<td style="color:#555;">6</td>
+<td style="color:#555;">8</td>
+<td style="color:#555;">14</td>
+<td style="color:#555;">7</td>
+<td style="color:#555;">10</td>
+<td style="color:#555;">7</td>
+<td style="color:#555;">7</td>
+<td style="color:#555;">7</td>
+<td style="color:#555;">8</td>
+<td style="color:#555;">8</td>
+<td style="color:#555;">7</td>
+<td style="color:#555;">7</td>
+</tr>
+<tr><td style="font-weight:700;min-width:130px;">마사지봉스틱</td>
+<td style="color:#555;">7</td>
+<td style="color:#555;">9</td>
+<td style="color:#555;">9</td>
+<td style="color:#555;">9</td>
+<td style="color:#555;">9</td>
+<td style="color:#555;">10</td>
+<td style="color:#555;">8</td>
+<td style="color:#555;">9</td>
+<td style="color:#555;">8</td>
+<td style="color:#555;">8</td>
+<td style="color:#555;">8</td>
+<td style="color:#555;">7</td>
+<td style="color:#555;">9</td>
+<td style="color:#555;">10</td>
+<td style="color:#555;">9</td>
+</tr>
+<tr><td style="font-weight:700;min-width:130px;">바리바디마사지스틱</td>
+<td style="color:#555;">6</td>
+<td style="color:#555;">7</td>
+<td class="rank5">5</td>
+<td style="color:#555;">7</td>
+<td style="color:#555;">10</td>
+<td style="color:#555;">8</td>
+<td style="color:#555;">9</td>
+<td style="color:#555;">8</td>
+<td style="color:#555;">11</td>
+<td class="rankx">—</td>
+<td style="color:#555;">9</td>
+<td style="color:#555;">11</td>
+<td style="color:#555;">11</td>
+<td style="color:#555;">8</td>
+<td style="color:#555;">8</td>
+</tr>
+<tr><td style="font-weight:700;min-width:130px;">맛사지봉</td>
+<td style="color:#555;">12</td>
+<td style="color:#555;">11</td>
+<td style="color:#555;">12</td>
+<td style="color:#555;">8</td>
+<td style="color:#555;">13</td>
+<td style="color:#555;">12</td>
+<td style="color:#555;">11</td>
+<td style="color:#555;">11</td>
+<td style="color:#555;">10</td>
+<td style="color:#555;">9</td>
+<td style="color:#555;">10</td>
+<td style="color:#555;">9</td>
+<td style="color:#555;">10</td>
+<td style="color:#555;">14</td>
+<td class="rankx">—</td>
+</tr>
+</tbody>
+    </table>
+  </div>
+  <div class="insight"><b>매주 1~3위 유지</b> = 구조적 핵심 키워드 &nbsp;|&nbsp; <b>특정 주만 상위</b> = 이벤트 반응 &nbsp;|&nbsp; <b>점점 순위 상승</b> = 성장 중인 수요</div>
+</div>
+
+<div class="section">
+  <div class="shdr"><span class="snum">⑦</span><h2>채널그룹별 TOP 키워드</h2></div>
+  <div class="sub">검색광고(유료) / 쇼핑 / 자연검색(무료) 채널별로 어떤 키워드가 유입되는지 비교합니다.</div>
+  <div class="easy"><b>자연 검색 유입의 CVR이 광고 유입보다 높은 경우가 많습니다</b> — 이미 브랜드를 알고 검색한 사람이기 때문입니다.</div>
+  <div class="grid3"><div class="inner"><div class="ititle">📌 검색광고 TOP 10</div><table><thead><tr><th>키워드</th><th>유입</th><th>CVR</th><th>매출</th></tr></thead><tbody><tr><td style="font-size:12px;font-weight:600;">(검색어 없음)</td><td style="font-size:12px;">23,077</td><td style="font-weight:700;color:#e67e22;">7.2%</td><td style="font-size:12px;">9212만</td></tr>
+<tr><td style="font-size:12px;font-weight:600;">마사지스틱</td><td style="font-size:12px;">10,291</td><td style="font-weight:700;color:#e67e22;">8.2%</td><td style="font-size:12px;">4652만</td></tr>
+<tr><td style="font-size:12px;font-weight:600;">손목마사지기</td><td style="font-size:12px;">3,509</td><td style="font-weight:700;color:#7f8c8d;">4.1%</td><td style="font-size:12px;">1260만</td></tr>
+<tr><td style="font-size:12px;font-weight:600;">마사지봉</td><td style="font-size:12px;">1,978</td><td style="font-weight:700;color:#e67e22;">7.2%</td><td style="font-size:12px;">764만</td></tr>
+<tr><td style="font-size:12px;font-weight:600;">릴렉스틱</td><td style="font-size:12px;">1,134</td><td style="font-weight:700;color:#e67e22;">6.1%</td><td style="font-size:12px;">425만</td></tr>
+<tr><td style="font-size:12px;font-weight:600;">바리바디</td><td style="font-size:12px;">1,027</td><td style="font-weight:700;color:#e67e22;">6.4%</td><td style="font-size:12px;">394만</td></tr>
+<tr><td style="font-size:12px;font-weight:600;">마사지롤러</td><td style="font-size:12px;">831</td><td style="font-weight:700;color:#e67e22;">7.9%</td><td style="font-size:12px;">360만</td></tr>
+<tr><td style="font-size:12px;font-weight:600;">마사지봉스틱</td><td style="font-size:12px;">610</td><td style="font-weight:700;color:#e67e22;">7.0%</td><td style="font-size:12px;">235만</td></tr>
+<tr><td style="font-size:12px;font-weight:600;">맛사지봉</td><td style="font-size:12px;">498</td><td style="font-weight:700;color:#7f8c8d;">3.8%</td><td style="font-size:12px;">125만</td></tr>
+<tr><td style="font-size:12px;font-weight:600;">릴렉스스틱</td><td style="font-size:12px;">322</td><td style="font-weight:700;color:#27ae60;">10.2%</td><td style="font-size:12px;">165만</td></tr>
+</tbody></table></div>
+<div class="inner"><div class="ititle">📌 쇼핑 TOP 10</div><table><thead><tr><th>키워드</th><th>유입</th><th>CVR</th><th>매출</th></tr></thead><tbody><tr><td style="font-size:12px;font-weight:600;">바리바디릴렉스틱</td><td style="font-size:12px;">2,730</td><td style="font-weight:700;color:#27ae60;">14.7%</td><td style="font-size:12px;">2224만</td></tr>
+<tr><td style="font-size:12px;font-weight:600;">마사지스틱</td><td style="font-size:12px;">2,661</td><td style="font-weight:700;color:#27ae60;">19.9%</td><td style="font-size:12px;">2669만</td></tr>
+<tr><td style="font-size:12px;font-weight:600;">바리바디</td><td style="font-size:12px;">2,104</td><td style="font-weight:700;color:#27ae60;">13.0%</td><td style="font-size:12px;">1483만</td></tr>
+<tr><td style="font-size:12px;font-weight:600;">릴렉스틱</td><td style="font-size:12px;">1,303</td><td style="font-weight:700;color:#27ae60;">12.1%</td><td style="font-size:12px;">837만</td></tr>
+<tr><td style="font-size:12px;font-weight:600;">바리바디마사지스틱</td><td style="font-size:12px;">559</td><td style="font-weight:700;color:#27ae60;">16.5%</td><td style="font-size:12px;">500만</td></tr>
+<tr><td style="font-size:12px;font-weight:600;">마사지봉</td><td style="font-size:12px;">499</td><td style="font-weight:700;color:#27ae60;">10.6%</td><td style="font-size:12px;">283만</td></tr>
+<tr><td style="font-size:12px;font-weight:600;">바리바디올인원</td><td style="font-size:12px;">269</td><td style="font-weight:700;color:#27ae60;">18.6%</td><td style="font-size:12px;">176만</td></tr>
+<tr><td style="font-size:12px;font-weight:600;">마사지봉스틱</td><td style="font-size:12px;">246</td><td style="font-weight:700;color:#27ae60;">11.0%</td><td style="font-size:12px;">136만</td></tr>
+<tr><td style="font-size:12px;font-weight:600;">손목마사지기</td><td style="font-size:12px;">227</td><td style="font-weight:700;color:#e67e22;">7.0%</td><td style="font-size:12px;">123만</td></tr>
+<tr><td style="font-size:12px;font-weight:600;">(검색어 없음)</td><td style="font-size:12px;">218</td><td style="font-weight:700;color:#27ae60;">17.4%</td><td style="font-size:12px;">209만</td></tr>
+</tbody></table></div>
+<div class="inner"><div class="ititle">📌 검색 TOP 10</div><table><thead><tr><th>키워드</th><th>유입</th><th>CVR</th><th>매출</th></tr></thead><tbody><tr><td style="font-size:12px;font-weight:600;">바리바디</td><td style="font-size:12px;">850</td><td style="font-weight:700;color:#e67e22;">5.2%</td><td style="font-size:12px;">289만</td></tr>
+<tr><td style="font-size:12px;font-weight:600;">(검색어 없음)</td><td style="font-size:12px;">522</td><td style="font-weight:700;color:#7f8c8d;">1.0%</td><td style="font-size:12px;">29만</td></tr>
+<tr><td style="font-size:12px;font-weight:600;">릴렉스틱</td><td style="font-size:12px;">397</td><td style="font-weight:700;color:#7f8c8d;">4.3%</td><td style="font-size:12px;">145만</td></tr>
+<tr><td style="font-size:12px;font-weight:600;">바리바디릴렉스틱</td><td style="font-size:12px;">306</td><td style="font-weight:700;color:#e67e22;">6.5%</td><td style="font-size:12px;">141만</td></tr>
+<tr><td style="font-size:12px;font-weight:600;">마사지스틱</td><td style="font-size:12px;">173</td><td style="font-weight:700;color:#7f8c8d;">4.6%</td><td style="font-size:12px;">83만</td></tr>
+<tr><td style="font-size:12px;font-weight:600;">바리바디마사지스틱</td><td style="font-size:12px;">68</td><td style="font-weight:700;color:#e67e22;">5.9%</td><td style="font-size:12px;">47만</td></tr>
+<tr><td style="font-size:12px;font-weight:600;">barybody</td><td style="font-size:12px;">51</td><td style="font-weight:700;color:#7f8c8d;">2.0%</td><td style="font-size:12px;">13만</td></tr>
+<tr><td style="font-size:12px;font-weight:600;">릴레스틱</td><td style="font-size:12px;">47</td><td style="font-weight:700;color:#7f8c8d;">4.3%</td><td style="font-size:12px;">19만</td></tr>
+<tr><td style="font-size:12px;font-weight:600;">마사지봉</td><td style="font-size:12px;">36</td><td style="font-weight:700;color:#27ae60;">11.1%</td><td style="font-size:12px;">32만</td></tr>
+<tr><td style="font-size:12px;font-weight:600;">바디바리</td><td style="font-size:12px;">24</td><td style="font-weight:700;color:#e67e22;">8.3%</td><td style="font-size:12px;">15만</td></tr>
+</tbody></table></div>
+</div>
+</div>
+
+<div class="section">
+  <div class="shdr"><span class="snum">⑧</span><h2>주차별 신규 키워드 등장 수</h2></div>
+  <div class="sub">그 주에 처음으로 등장한 검색어 수 — 신규 키워드가 갑자기 늘면 새로운 수요가 생긴 것입니다.</div>
+  <div class="cw"><canvas id="cNewKw"></canvas></div>
+</div>
+
+<script>
+const wks=["01/05", "01/12", "01/19", "01/26", "02/02", "02/09", "02/16", "02/23", "03/02", "03/09", "03/16", "03/23", "03/30", "04/06", "04/13"];
+const wkV=[4240, 4421, 4109, 4539, 4836, 5739, 5512, 4973, 5052, 5870, 5954, 5520, 4761, 6727, 2754];
+const wkR=[2254, 1930, 1600, 1872, 2068, 2146, 2459, 2553, 2258, 2407, 2417, 2509, 2348, 4054, 1197];
+const wkBrand=[804.0, 913.0, 755.0, 859.0, 1033.0, 1333.0, 1201.0, 1131.0, 941.0, 1189.0, 1195.0, 1249.0, 1082.0, 1442.0, 581.0];
+const wkGen=[1919.0, 1944.0, 1934.0, 2056.0, 2236.0, 2155.0, 2615.0, 2200.0, 2691.0, 2972.0, 3066.0, 3130.0, 2626.0, 2753.0, 1185.0];
+const wkNone=[1517.0, 1564.0, 1420.0, 1624.0, 1567.0, 2251.0, 1696.0, 1642.0, 1420.0, 1709.0, 1693.0, 1141.0, 1053.0, 2532.0, 988.0];
+const wkNew=[372, 254, 215, 216, 234, 181, 177, 171, 219, 254, 245, 229, 263, 193, 64];
+const wkCnt=[372, 399, 385, 407, 428, 381, 410, 395, 465, 510, 523, 523, 557, 500, 251];
+const kwSeriesV=[{"kw": "\ub9c8\uc0ac\uc9c0\uc2a4\ud2f1", "data": [844.0, 842.0, 820.0, 918.0, 805.0, 777.0, 970.0, 819.0, 915.0, 950.0, 1106.0, 1074.0, 860.0, 976.0, 449.0], "color": "#3498db"}, {"kw": "\ubc14\ub9ac\ubc14\ub514", "data": [128.0, 189.0, 146.0, 193.0, 244.0, 453.0, 347.0, 301.0, 219.0, 316.0, 315.0, 340.0, 271.0, 383.0, 136.0], "color": "#e74c3c"}, {"kw": "\uc190\ubaa9\ub9c8\uc0ac\uc9c0\uae30", "data": [0.0, 0.0, 0.0, 6.0, 223.0, 280.0, 325.0, 232.0, 402.0, 600.0, 411.0, 482.0, 311.0, 310.0, 158.0], "color": "#2ecc71"}, {"kw": "\ubc14\ub9ac\ubc14\ub514\ub9b4\ub809\uc2a4\ud2f1", "data": [132.0, 115.0, 87.0, 203.0, 203.0, 196.0, 240.0, 194.0, 177.0, 263.0, 299.0, 275.0, 225.0, 378.0, 151.0], "color": "#f39c12"}, {"kw": "\ub9b4\ub809\uc2a4\ud2f1", "data": [208.0, 269.0, 203.0, 171.0, 198.0, 244.0, 232.0, 191.0, 162.0, 220.0, 169.0, 171.0, 141.0, 170.0, 85.0], "color": "#9b59b6"}, {"kw": "\ub9c8\uc0ac\uc9c0\ubd09", "data": [148.0, 139.0, 140.0, 122.0, 144.0, 146.0, 218.0, 202.0, 172.0, 204.0, 217.0, 232.0, 160.0, 185.0, 84.0], "color": "#1abc9c"}, {"kw": "\ub9c8\uc0ac\uc9c0\ub864\ub7ec", "data": [67.0, 68.0, 58.0, 73.0, 56.0, 34.0, 77.0, 51.0, 96.0, 82.0, 95.0, 70.0, 72.0, 89.0, 35.0], "color": "#e67e22"}, {"kw": "\ub9c8\uc0ac\uc9c0\ubd09\uc2a4\ud2f1", "data": [68.0, 37.0, 48.0, 43.0, 49.0, 43.0, 72.0, 56.0, 79.0, 75.0, 72.0, 75.0, 69.0, 60.0, 24.0], "color": "#34495e"}, {"kw": "\ubc14\ub9ac\ubc14\ub514\ub9c8\uc0ac\uc9c0\uc2a4\ud2f1", "data": [81.0, 60.0, 88.0, 60.0, 49.0, 54.0, 64.0, 75.0, 46.0, 19.0, 49.0, 39.0, 34.0, 89.0, 32.0], "color": "#e91e63"}, {"kw": "\ub9db\uc0ac\uc9c0\ubd09", "data": [26.0, 33.0, 29.0, 48.0, 34.0, 36.0, 41.0, 38.0, 51.0, 45.0, 48.0, 61.0, 36.0, 34.0, 7.0], "color": "#00bcd4"}, {"kw": "\ud5c8\ub9ac\ub9c8\uc0ac\uc9c0\uae30", "data": [1.0, 4.0, 3.0, 3.0, 4.0, 2.0, 18.0, 81.0, 79.0, 20.0, 29.0, 23.0, 98.0, 65.0, 6.0], "color": "#8bc34a"}, {"kw": "\ub9b4\ub809\uc2a4\uc2a4\ud2f1", "data": [7.0, 10.0, 3.0, 13.0, 12.0, 19.0, 41.0, 30.0, 32.0, 37.0, 38.0, 27.0, 25.0, 29.0, 8.0], "color": "#ff5722"}];
+const kwSeriesR=[{"kw": "\ub9c8\uc0ac\uc9c0\uc2a4\ud2f1", "data": [592.6, 545.6, 487.1, 558.4, 429.9, 364.9, 470.9, 430.7, 466.6, 544.6, 630.9, 586.0, 524.6, 528.4, 244.1], "color": "#3498db"}, {"kw": "\ubc14\ub9ac\ubc14\ub514", "data": [90.7, 73.7, 59.8, 131.8, 122.5, 141.2, 215.5, 197.8, 117.4, 135.8, 120.2, 199.1, 183.3, 288.9, 89.0], "color": "#e74c3c"}, {"kw": "\uc190\ubaa9\ub9c8\uc0ac\uc9c0\uae30", "data": [0.0, 0.0, 0.0, 0.0, 29.5, 87.8, 86.3, 29.0, 242.2, 278.5, 162.5, 184.9, 131.3, 150.0, 15.0], "color": "#2ecc71"}, {"kw": "\ubc14\ub9ac\ubc14\ub514\ub9b4\ub809\uc2a4\ud2f1", "data": [101.5, 93.3, 33.2, 110.3, 196.3, 177.0, 188.0, 110.0, 113.3, 174.9, 219.5, 165.9, 189.4, 423.2, 110.7], "color": "#f39c12"}, {"kw": "\ub9b4\ub809\uc2a4\ud2f1", "data": [105.6, 83.3, 93.7, 72.1, 108.5, 115.0, 156.9, 129.2, 64.7, 75.1, 68.1, 72.9, 94.6, 119.9, 48.5], "color": "#9b59b6"}, {"kw": "\ub9c8\uc0ac\uc9c0\ubd09", "data": [112.0, 83.1, 69.1, 62.0, 35.8, 38.4, 77.5, 57.7, 87.9, 95.9, 82.9, 109.9, 44.2, 94.4, 29.9], "color": "#1abc9c"}, {"kw": "\ub9c8\uc0ac\uc9c0\ub864\ub7ec", "data": [21.1, 49.2, 43.2, 28.1, 16.1, 6.1, 22.0, 36.2, 61.7, 25.7, 25.6, 33.9, 50.4, 45.3, 4.6], "color": "#e67e22"}, {"kw": "\ub9c8\uc0ac\uc9c0\ubd09\uc2a4\ud2f1", "data": [61.3, 32.6, 0.0, 19.5, 10.8, 20.5, 14.7, 36.1, 24.4, 27.8, 13.8, 37.9, 31.0, 41.7, 6.5], "color": "#34495e"}, {"kw": "\ubc14\ub9ac\ubc14\ub514\ub9c8\uc0ac\uc9c0\uc2a4\ud2f1", "data": [69.1, 42.7, 46.6, 47.8, 23.9, 27.3, 54.5, 68.1, 50.7, 26.7, 44.3, 31.9, 30.2, 83.3, 16.9], "color": "#e91e63"}, {"kw": "\ub9db\uc0ac\uc9c0\ubd09", "data": [28.0, 12.8, 22.4, 11.6, 9.9, 13.9, 21.7, 6.2, 12.4, 11.8, 8.4, 27.3, 3.2, 6.1, 0.0], "color": "#00bcd4"}, {"kw": "\ud5c8\ub9ac\ub9c8\uc0ac\uc9c0\uae30", "data": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 76.3, 0.0, 6.6, 7.3, 0.0, 0.0, 18.1, 0.0], "color": "#8bc34a"}, {"kw": "\ub9b4\ub809\uc2a4\uc2a4\ud2f1", "data": [2.7, 0.0, 0.0, 5.6, 5.6, 5.1, 23.0, 33.8, 38.6, 10.7, 12.4, 17.1, 6.6, 9.6, 0.0], "color": "#ff5722"}];
+const bubbleData=[{"x": 297, "y": 8.1, "r": 3, "kw": "barybody", "rev": 1263178, "kwt": "\ube0c\ub79c\ub4dc"}, {"x": 44, "y": 6.8, "r": 3, "kw": "barybody\ub9c8\uc0ac\uc9c0", "rev": 149842, "kwt": "\ube0c\ub79c\ub4dc"}, {"x": 62, "y": 0.0, "r": 3, "kw": "ems\ub9c8\uc0ac\uc9c0\uae30", "rev": 0, "kwt": "\uc77c\ubc18"}, {"x": 45, "y": 0.0, "r": 3, "kw": "ems\ubca8\ud2b8", "rev": 21988, "kwt": "\uc77c\ubc18"}, {"x": 266, "y": 3.0, "r": 3, "kw": "ems\uc190\ubaa9\ub9c8\uc0ac\uc9c0\uae30", "rev": 793618, "kwt": "\uc77c\ubc18"}, {"x": 56, "y": 1.8, "r": 3, "kw": "ems\uc2ac\ub9bc\ubca8\ud2b8", "rev": 69879, "kwt": "\uc77c\ubc18"}, {"x": 51, "y": 3.9, "r": 3, "kw": "tens\uc190\ubaa9\ub9c8\uc0ac\uc9c0\uae30", "rev": 298421, "kwt": "\uc77c\ubc18"}, {"x": 171, "y": 3.5, "r": 3, "kw": "\uad04\uc0ac", "rev": 289209, "kwt": "\uc77c\ubc18"}, {"x": 88, "y": 5.7, "r": 3, "kw": "\uad04\uc0ac\ub9c8\uc0ac\uc9c0", "rev": 247677, "kwt": "\uc77c\ubc18"}, {"x": 33, "y": 15.2, "r": 3, "kw": "\uad04\uc0ac\uc2a4\ud2f1", "rev": 243800, "kwt": "\uc77c\ubc18"}, {"x": 66, "y": 10.6, "r": 3, "kw": "\ub2e4\ub9ac\uad04\uc0ac", "rev": 382846, "kwt": "\uc77c\ubc18"}, {"x": 40, "y": 5.0, "r": 3, "kw": "\ub864\ub7ec\uc2a4\ud2f1", "rev": 110228, "kwt": "\uc77c\ubc18"}, {"x": 49, "y": 4.1, "r": 3, "kw": "\ub9b4\ub808\uc2a4\ud2f1", "rev": 190810, "kwt": "\uc77c\ubc18"}, {"x": 331, "y": 10.3, "r": 3, "kw": "\ub9b4\ub809\uc2a4\uc2a4\ud2f1", "rev": 1708844, "kwt": "\uc77c\ubc18"}, {"x": 2834, "y": 8.6, "r": 7, "kw": "\ub9b4\ub809\uc2a4\ud2f1", "rev": 14081055, "kwt": "\ube0c\ub79c\ub4dc"}, {"x": 39, "y": 2.6, "r": 3, "kw": "\ub9b4\ub809\uc2a4\ud2f1\ub9c8\uc0ac\uc9c0\uc2a4\ud2f1", "rev": 106462, "kwt": "\ube0c\ub79c\ub4dc"}, {"x": 106, "y": 16.0, "r": 3, "kw": "\ub9b4\ub809\uc2a4\ud2f1\ubcfc", "rev": 575925, "kwt": "\ube0c\ub79c\ub4dc"}, {"x": 36, "y": 0.0, "r": 3, "kw": "\ub9c8\uc0ac\uc9c0", "rev": 0, "kwt": "\uc77c\ubc18"}, {"x": 155, "y": 2.6, "r": 3, "kw": "\ub9c8\uc0ac\uc9c0\uae30", "rev": 372290, "kwt": "\uc77c\ubc18"}, {"x": 1023, "y": 8.6, "r": 3, "kw": "\ub9c8\uc0ac\uc9c0\ub864\ub7ec", "rev": 4690506, "kwt": "\uc77c\ubc18"}, {"x": 117, "y": 5.1, "r": 3, "kw": "\ub9c8\uc0ac\uc9c0\ub864\ub7ec\uc2a4\ud2f1", "rev": 316634, "kwt": "\uc77c\ubc18"}, {"x": 73, "y": 8.2, "r": 3, "kw": "\ub9c8\uc0ac\uc9c0\ub9c9\ub300", "rev": 301802, "kwt": "\uc77c\ubc18"}, {"x": 65, "y": 4.6, "r": 3, "kw": "\ub9c8\uc0ac\uc9c0\ub9c9\ub300\uae30", "rev": 148900, "kwt": "\uc77c\ubc18"}, {"x": 136, "y": 5.9, "r": 3, "kw": "\ub9c8\uc0ac\uc9c0\ubcfc", "rev": 215279, "kwt": "\uc77c\ubc18"}, {"x": 2513, "y": 7.9, "r": 5, "kw": "\ub9c8\uc0ac\uc9c0\ubd09", "rev": 10806414, "kwt": "\uc77c\ubc18"}, {"x": 870, "y": 8.0, "r": 3, "kw": "\ub9c8\uc0ac\uc9c0\ubd09\uc2a4\ud2f1", "rev": 3783973, "kwt": "\uc77c\ubc18"}, {"x": 13125, "y": 10.6, "r": 28, "kw": "\ub9c8\uc0ac\uc9c0\uc2a4\ud2f1", "rev": 74054603, "kwt": "\uc77c\ubc18"}, {"x": 58, "y": 10.3, "r": 3, "kw": "\ub9c8\uc0ac\uc9c0\uc2a4\ud2f1\ub864\ub7ec", "rev": 237271, "kwt": "\uc77c\ubc18"}, {"x": 40, "y": 10.0, "r": 3, "kw": "\ub9c8\uc0ac\uc9c0\uc2a4\ud2f1\ubc14\ub9ac\ubc14\ub514", "rev": 238647, "kwt": "\ube0c\ub79c\ub4dc"}, {"x": 34, "y": 11.8, "r": 3, "kw": "\ub9c8\uc0ac\uc9c0\uc2a4\ud2f1\ube44\uad50", "rev": 185964, "kwt": "\uc77c\ubc18"}, {"x": 72, "y": 9.7, "r": 3, "kw": "\ub9c8\uc0ac\uc9c0\uc2a4\ud2f1\ucd94\ucc9c", "rev": 323375, "kwt": "\uc77c\ubc18"}, {"x": 567, "y": 5.8, "r": 3, "kw": "\ub9db\uc0ac\uc9c0\ubd09", "rev": 1954662, "kwt": "\uc77c\ubc18"}, {"x": 252, "y": 6.0, "r": 3, "kw": "\ub9db\uc0ac\uc9c0\uc2a4\ud2f1", "rev": 854312, "kwt": "\uc77c\ubc18"}, {"x": 50, "y": 12.0, "r": 3, "kw": "\ubaa9\ub9c8\uc0ac\uc9c0", "rev": 227153, "kwt": "\uc77c\ubc18"}, {"x": 223, "y": 3.1, "r": 3, "kw": "\ubaa9\ub9c8\uc0ac\uc9c0\uae30", "rev": 327277, "kwt": "\uc77c\ubc18"}, {"x": 50, "y": 0.0, "r": 3, "kw": "\ubaa9\uc548\ub9c8\uae30", "rev": 0, "kwt": "\uc77c\ubc18"}, {"x": 53, "y": 0.0, "r": 3, "kw": "\ubaa9\uc5b4\uae68\ub9c8\uc0ac\uc9c0\uae30", "rev": 0, "kwt": "\uc77c\ubc18"}, {"x": 238, "y": 1.7, "r": 3, "kw": "\ubc14\ub514\uad04\uc0ac", "rev": 202102, "kwt": "\uc77c\ubc18"}, {"x": 53, "y": 7.5, "r": 3, "kw": "\ubc14\ub514\uad04\uc0ac\uc2a4\ud2f1", "rev": 204900, "kwt": "\uc77c\ubc18"}, {"x": 62, "y": 6.5, "r": 3, "kw": "\ubc14\ub514\ub864\ub7ec", "rev": 195850, "kwt": "\uc77c\ubc18"}, {"x": 40, "y": 5.0, "r": 3, "kw": "\ubc14\ub514\ub864\ub7ec\uc2a4\ud2f1", "rev": 88486, "kwt": "\uc77c\ubc18"}, {"x": 44, "y": 9.1, "r": 3, "kw": "\ubc14\ub514\ub9c8\uc0ac\uc9c0\uc2a4\ud2f1", "rev": 183133, "kwt": "\uc77c\ubc18"}, {"x": 208, "y": 4.8, "r": 3, "kw": "\ubc14\ub514\ubc14\ub514", "rev": 690192, "kwt": "\uc77c\ubc18"}, {"x": 89, "y": 6.7, "r": 3, "kw": "\ubc14\ub514\ubc14\ub514\ub9b4\ub809\uc2a4\ud2f1", "rev": 455864, "kwt": "\ube0c\ub79c\ub4dc"}, {"x": 295, "y": 7.5, "r": 3, "kw": "\ubc14\ub514\ubc14\ub9ac", "rev": 1604563, "kwt": "\uc77c\ubc18"}, {"x": 47, "y": 6.4, "r": 3, "kw": "\ubc14\ub514\ubc14\ub9ac\ub9c8\uc0ac\uc9c0", "rev": 177588, "kwt": "\uc77c\ubc18"}, {"x": 102, "y": 8.8, "r": 3, "kw": "\ubc14\ub514\ubc14\ub9ac\ub9c8\uc0ac\uc9c0\uc2a4\ud2f1", "rev": 617494, "kwt": "\uc77c\ubc18"}, {"x": 44, "y": 9.1, "r": 3, "kw": "\ubc14\ub514\uc2a4\ud2f1\ub9c8\uc0ac\uc9c0", "rev": 219840, "kwt": "\uc77c\ubc18"}, {"x": 3981, "y": 9.6, "r": 10, "kw": "\ubc14\ub9ac\ubc14\ub514", "rev": 21666275, "kwt": "\ube0c\ub79c\ub4dc"}, {"x": 269, "y": 2.6, "r": 3, "kw": "\ubc14\ub9ac\ubc14\ub514ems", "rev": 777068, "kwt": "\ube0c\ub79c\ub4dc"}, {"x": 32, "y": 6.2, "r": 3, "kw": "\ubc14\ub9ac\ubc14\ub514ems\ubca8\ud2b8", "rev": 250599, "kwt": "\ube0c\ub79c\ub4dc"}, {"x": 36, "y": 8.3, "r": 3, "kw": "\ubc14\ub9ac\ubc14\ub514\uacf5\uad6c", "rev": 223447, "kwt": "\ube0c\ub79c\ub4dc"}, {"x": 3138, "y": 13.6, "r": 12, "kw": "\ubc14\ub9ac\ubc14\ub514\ub9b4\ub809\uc2a4\ud2f1", "rev": 24063128, "kwt": "\ube0c\ub79c\ub4dc"}, {"x": 30, "y": 6.7, "r": 3, "kw": "\ubc14\ub9ac\ubc14\ub514\ub9b4\ub809\uc2a4\ud2f11+1", "rev": 313600, "kwt": "\ube0c\ub79c\ub4dc"}, {"x": 46, "y": 4.3, "r": 3, "kw": "\ubc14\ub9ac\ubc14\ub514\ub9b4\ub809\uc2a4\ud2f1\uacf5\uad6c", "rev": 115973, "kwt": "\ube0c\ub79c\ub4dc"}, {"x": 80, "y": 8.8, "r": 3, "kw": "\ubc14\ub9ac\ubc14\ub514\ub9b4\ub809\uc2a4\ud2f1\ub871", "rev": 598410, "kwt": "\ube0c\ub79c\ub4dc"}, {"x": 92, "y": 23.9, "r": 3, "kw": "\ubc14\ub9ac\ubc14\ub514\ub9b4\ub809\uc2a4\ud2f1\ub9c8\uc0ac\uc9c0\uc2a4\ud2f1", "rev": 1169258, "kwt": "\ube0c\ub79c\ub4dc"}, {"x": 40, "y": 40.0, "r": 3, "kw": "\ubc14\ub9ac\ubc14\ub514\ub9b4\ub809\uc2a4\ud2f1\ub9c8\uc0ac\uc9c0\uc2a4\ud2f1\uc885\uc544\ub9ac\ud5c8\ubc85\uc9c0\ub9c8\uc0ac\uc9c0\ub864\ub7ec\uc624\ub9ac\uc9c0\ub110", "rev": 1030404, "kwt": "\ube0c\ub79c\ub4dc"}, {"x": 64, "y": 17.2, "r": 3, "kw": "\ubc14\ub9ac\ubc14\ub514\ub9b4\ub809\uc2a4\ud2f1\ubcfc", "rev": 520301, "kwt": "\ube0c\ub79c\ub4dc"}, {"x": 58, "y": 8.6, "r": 3, "kw": "\ubc14\ub9ac\ubc14\ub514\ub9c8\uc0ac\uc9c0", "rev": 313217, "kwt": "\ube0c\ub79c\ub4dc"}, {"x": 30, "y": 6.7, "r": 3, "kw": "\ubc14\ub9ac\ubc14\ub514\ub9c8\uc0ac\uc9c0\uae30", "rev": 109983, "kwt": "\ube0c\ub79c\ub4dc"}, {"x": 167, "y": 16.2, "r": 3, "kw": "\ubc14\ub9ac\ubc14\ub514\ub9c8\uc0ac\uc9c0\ubcfc", "rev": 1028077, "kwt": "\ube0c\ub79c\ub4dc"}, {"x": 839, "y": 14.1, "r": 3, "kw": "\ubc14\ub9ac\ubc14\ub514\ub9c8\uc0ac\uc9c0\uc2a4\ud2f1", "rev": 6640878, "kwt": "\ube0c\ub79c\ub4dc"}, {"x": 316, "y": 8.5, "r": 3, "kw": "\ubc14\ub9ac\ubc14\ub514\uc190\ubaa9", "rev": 2013897, "kwt": "\ube0c\ub79c\ub4dc"}, {"x": 84, "y": 9.5, "r": 3, "kw": "\ubc14\ub9ac\ubc14\ub514\uc190\ubaa9\ub9c8\uc0ac\uc9c0", "rev": 892743, "kwt": "\ube0c\ub79c\ub4dc"}, {"x": 122, "y": 9.0, "r": 3, "kw": "\ubc14\ub9ac\ubc14\ub514\uc190\ubaa9\ub9c8\uc0ac\uc9c0\uae30", "rev": 1006732, "kwt": "\ube0c\ub79c\ub4dc"}, {"x": 48, "y": 0.0, "r": 3, "kw": "\ubc14\ub9ac\ubc14\ub514\uc2a4\ud15d\ud37c", "rev": 0, "kwt": "\ube0c\ub79c\ub4dc"}, {"x": 115, "y": 7.0, "r": 3, "kw": "\ubc14\ub9ac\ubc14\ub514\uc2a4\ud2f1", "rev": 490550, "kwt": "\ube0c\ub79c\ub4dc"}, {"x": 45, "y": 4.4, "r": 3, "kw": "\ubc14\ub9ac\ubc14\ub514\uc2ac\ub9bc\ubca8\ud2b8", "rev": 315621, "kwt": "\ube0c\ub79c\ub4dc"}, {"x": 299, "y": 17.7, "r": 3, "kw": "\ubc14\ub9ac\ubc14\ub514\uc62c\uc778\uc6d0", "rev": 1884858, "kwt": "\ube0c\ub79c\ub4dc"}, {"x": 80, "y": 27.5, "r": 3, "kw": "\ubc14\ub9ac\ubc14\ub514\uc62c\uc778\uc6d0\ub9c8\uc0ac\uc9c0\uae30", "rev": 859234, "kwt": "\ube0c\ub79c\ub4dc"}, {"x": 128, "y": 2.3, "r": 3, "kw": "\ubc14\ub9ac\ubc14\ub514\uc810\ud551\ud050\ube0c", "rev": 340027, "kwt": "\ube0c\ub79c\ub4dc"}, {"x": 47, "y": 2.1, "r": 3, "kw": "\ubc14\ub9ac\ubc14\ub514\ud5c8\ub9ac", "rev": 148292, "kwt": "\ube0c\ub79c\ub4dc"}, {"x": 90, "y": 22.2, "r": 3, "kw": "\ubc14\ub9ac\ubc14\ub514\ud5c8\ub9ac\ub9c8\uc0ac\uc9c0\uae30", "rev": 2707947, "kwt": "\ube0c\ub79c\ub4dc"}, {"x": 106, "y": 9.4, "r": 3, "kw": "\ubc14\ub9ac\uc2a4\ud2f1", "rev": 506747, "kwt": "\uc77c\ubc18"}, {"x": 109, "y": 4.6, "r": 3, "kw": "\ubc1c\ubc14\ub2e5\uc9c0\uc555\ubcfc", "rev": 186790, "kwt": "\uc77c\ubc18"}, {"x": 191, "y": 1.6, "r": 3, "kw": "\ubcf5\ubd80\ub9c8\uc0ac\uc9c0\uae30", "rev": 291000, "kwt": "\uc77c\ubc18"}, {"x": 45, "y": 6.7, "r": 3, "kw": "\ubd09\ub9c8\uc0ac\uc9c0", "rev": 177840, "kwt": "\uc77c\ubc18"}, {"x": 34, "y": 5.9, "r": 3, "kw": "\uc190\ub9c8\uc0ac\uc9c0", "rev": 168000, "kwt": "\uc77c\ubc18"}, {"x": 43, "y": 0.0, "r": 3, "kw": "\uc190\ub9c8\uc0ac\uc9c0\uae30", "rev": 0, "kwt": "\uc77c\ubc18"}, {"x": 43, "y": 0.0, "r": 3, "kw": "\uc190\ub9db\uc0ac\uc9c0\uae30", "rev": 0, "kwt": "\uc77c\ubc18"}, {"x": 40, "y": 10.0, "r": 3, "kw": "\uc190\ubaa9ems", "rev": 313702, "kwt": "\uc77c\ubc18"}, {"x": 284, "y": 4.9, "r": 3, "kw": "\uc190\ubaa9\ub9c8\uc0ac\uc9c0", "rev": 1087708, "kwt": "\uc77c\ubc18"}, {"x": 3740, "y": 4.3, "r": 6, "kw": "\uc190\ubaa9\ub9c8\uc0ac\uc9c0\uae30", "rev": 13969074, "kwt": "\uc77c\ubc18"}, {"x": 74, "y": 5.4, "r": 3, "kw": "\uc190\ubaa9\ub9c8\uc0ac\uc9c0\uae30\ucd94\ucc9c", "rev": 306663, "kwt": "\uc77c\ubc18"}, {"x": 83, "y": 2.4, "r": 3, "kw": "\uc190\ubaa9\ub9db\uc0ac\uc9c0\uae30", "rev": 264278, "kwt": "\uc77c\ubc18"}, {"x": 194, "y": 1.0, "r": 3, "kw": "\uc190\ubaa9\ubcf4\ud638\ub300", "rev": 158000, "kwt": "\uc77c\ubc18"}, {"x": 229, "y": 3.9, "r": 3, "kw": "\uc190\ubaa9\uc548\ub9c8\uae30", "rev": 917950, "kwt": "\uc77c\ubc18"}, {"x": 38, "y": 7.9, "r": 3, "kw": "\uc190\ubaa9\uc628\uc5f4\ucc1c\uc9c8\uae30", "rev": 227000, "kwt": "\uc77c\ubc18"}, {"x": 44, "y": 6.8, "r": 3, "kw": "\uc190\ubaa9\uc628\ucc1c\uc9c8", "rev": 274256, "kwt": "\uc77c\ubc18"}, {"x": 71, "y": 2.8, "r": 3, "kw": "\uc190\ubaa9\uc800\uc8fc\ud30c", "rev": 154000, "kwt": "\uc77c\ubc18"}, {"x": 54, "y": 13.0, "r": 3, "kw": "\uc190\ubaa9\ucc1c\uc9c8\uae30", "rev": 545000, "kwt": "\uc77c\ubc18"}, {"x": 47, "y": 6.4, "r": 3, "kw": "\uc190\ubaa9\uce58\ub8cc\uae30", "rev": 227000, "kwt": "\uc77c\ubc18"}, {"x": 38, "y": 2.6, "r": 3, "kw": "\uc190\uc548\ub9c8\uae30", "rev": 79000, "kwt": "\uc77c\ubc18"}, {"x": 37, "y": 2.7, "r": 3, "kw": "\uc2a4\ud2f1\uad04\uc0ac", "rev": 37082, "kwt": "\uc77c\ubc18"}, {"x": 32, "y": 0.0, "r": 3, "kw": "\uc2a4\ud2f1\ub864\ub7ec", "rev": 0, "kwt": "\uc77c\ubc18"}, {"x": 97, "y": 11.3, "r": 3, "kw": "\uc2a4\ud2f1\ub9c8\uc0ac\uc9c0", "rev": 511428, "kwt": "\uc77c\ubc18"}, {"x": 33, "y": 9.1, "r": 3, "kw": "\uc2a4\ud2f1\ub9c8\uc0ac\uc9c0\ub864\ub7ec", "rev": 203467, "kwt": "\uc77c\ubc18"}, {"x": 74, "y": 0.0, "r": 3, "kw": "\uc548\ub9c8\uae30", "rev": 0, "kwt": "\uc77c\ubc18"}, {"x": 102, "y": 9.8, "r": 3, "kw": "\uc548\ub9c8\uc2a4\ud2f1", "rev": 647661, "kwt": "\uc77c\ubc18"}, {"x": 79, "y": 0.0, "r": 3, "kw": "\uc5b4\uae68\ub9c8\uc0ac\uc9c0\uae30", "rev": 9552, "kwt": "\uc77c\ubc18"}, {"x": 65, "y": 10.8, "r": 3, "kw": "\uc62c\uc778\uc6d0\ub9c8\uc0ac\uc9c0\uae30", "rev": 224257, "kwt": "\uc77c\ubc18"}, {"x": 33, "y": 0.0, "r": 3, "kw": "\uc800\uc8fc\ud30c\ub9c8\uc0ac\uc9c0\uae30", "rev": 0, "kwt": "\uc77c\ubc18"}, {"x": 31, "y": 0.0, "r": 3, "kw": "\uc810\ud551\ucfe0\uc158", "rev": 41084, "kwt": "\uc77c\ubc18"}, {"x": 93, "y": 0.0, "r": 3, "kw": "\uc810\ud551\ud050\ube0c", "rev": 39932, "kwt": "\uc77c\ubc18"}, {"x": 254, "y": 11.0, "r": 3, "kw": "\uc870\uad8c\ub9c8\uc0ac\uc9c0\uc2a4\ud2f1", "rev": 1578546, "kwt": "\uc77c\ubc18"}, {"x": 51, "y": 9.8, "r": 3, "kw": "\uc871\uc800\uadfc\ub9c9\uc5fc\ub9c8\uc0ac\uc9c0\ubcfc", "rev": 171191, "kwt": "\uc77c\ubc18"}, {"x": 146, "y": 5.5, "r": 3, "kw": "\uc885\uc544\ub9ac\uad04\uc0ac", "rev": 466057, "kwt": "\uc77c\ubc18"}, {"x": 100, "y": 7.0, "r": 3, "kw": "\uc885\uc544\ub9ac\ub864\ub7ec", "rev": 414826, "kwt": "\uc77c\ubc18"}, {"x": 169, "y": 8.9, "r": 3, "kw": "\uc885\uc544\ub9ac\ub9c8\uc0ac\uc9c0", "rev": 679973, "kwt": "\uc77c\ubc18"}, {"x": 241, "y": 8.3, "r": 3, "kw": "\uc885\uc544\ub9ac\ub9c8\uc0ac\uc9c0\ub864\ub7ec", "rev": 977587, "kwt": "\uc77c\ubc18"}, {"x": 33, "y": 12.1, "r": 3, "kw": "\uc885\uc544\ub9ac\ub9c8\uc0ac\uc9c0\ubd09", "rev": 279035, "kwt": "\uc77c\ubc18"}, {"x": 143, "y": 13.3, "r": 3, "kw": "\uc885\uc544\ub9ac\ub9c8\uc0ac\uc9c0\uc2a4\ud2f1", "rev": 872053, "kwt": "\uc77c\ubc18"}, {"x": 54, "y": 9.3, "r": 3, "kw": "\uc885\uc544\ub9ac\uc2a4\ud2f1", "rev": 228702, "kwt": "\uc77c\ubc18"}, {"x": 32, "y": 0.0, "r": 3, "kw": "\uc9c0\uc555\ubcfc", "rev": 0, "kwt": "\uc77c\ubc18"}, {"x": 33, "y": 3.0, "r": 3, "kw": "\uc9c0\uc555\ubd09", "rev": 26649, "kwt": "\uc77c\ubc18"}, {"x": 46, "y": 4.3, "r": 3, "kw": "\ud314\ub69d\uc0b4ems", "rev": 270401, "kwt": "\uc77c\ubc18"}, {"x": 203, "y": 5.9, "r": 3, "kw": "\ud314\ubaa9\ub9c8\uc0ac\uc9c0", "rev": 1205066, "kwt": "\uc77c\ubc18"}, {"x": 36, "y": 0.0, "r": 3, "kw": "\ud314\ubaa9\ub9c8\uc0ac\uc9c0\uae30", "rev": 0, "kwt": "\uc77c\ubc18"}, {"x": 43, "y": 0.0, "r": 3, "kw": "\ud5c8\ub9ac\ub9c8\uc0ac\uc9c0", "rev": 0, "kwt": "\uc77c\ubc18"}, {"x": 436, "y": 1.6, "r": 3, "kw": "\ud5c8\ub9ac\ub9c8\uc0ac\uc9c0\uae30", "rev": 1082382, "kwt": "\uc77c\ubc18"}, {"x": 34, "y": 2.9, "r": 3, "kw": "\ud5c8\ub9ac\uc548\ub9c8\uae30", "rev": 149000, "kwt": "\uc77c\ubc18"}, {"x": 38, "y": 0.0, "r": 3, "kw": "\ud5c8\ub9ac\uc628\uc5f4\ub9c8\uc0ac\uc9c0\uae30", "rev": 0, "kwt": "\uc77c\ubc18"}, {"x": 30, "y": 6.7, "r": 3, "kw": "\ud5c8\ubc85\uc9c0\ub9c8\uc0ac\uc9c0\ub864\ub7ec", "rev": 88507, "kwt": "\uc77c\ubc18"}];
+
+new Chart(document.getElementById('cWeeklyMain'),{
+  type:'bar',data:{labels:wks,datasets:[
+    {label:'검색어없음',data:wkNone,backgroundColor:'rgba(149,165,166,0.75)',stack:'v'},
+    {label:'브랜드 키워드',data:wkBrand,backgroundColor:'rgba(155,89,182,0.8)',stack:'v'},
+    {label:'일반 키워드',data:wkGen,backgroundColor:'rgba(52,152,219,0.75)',stack:'v'},
+    {label:'매출(만원)',data:wkR,type:'line',borderColor:'#e74c3c',pointRadius:4,yAxisID:'y2',tension:0.4,borderWidth:2},
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,
+    scales:{
+      y:{stacked:true,title:{display:true,text:'유입수'},beginAtZero:true},
+      y2:{position:'right',title:{display:true,text:'매출(만원)'},beginAtZero:true,grid:{drawOnChartArea:false}},
+    },plugins:{legend:{position:'top'}}}
+});
+
+new Chart(document.getElementById('cKwTrend'),{
+  type:'line',data:{labels:wks,datasets:kwSeriesV.map(s=>({
+    label:s.kw,data:s.data,borderColor:s.color,backgroundColor:s.color+'22',pointRadius:3,tension:0.3
+  }))},
+  options:{responsive:true,maintainAspectRatio:false,
+    scales:{y:{title:{display:true,text:'주간 유입수'},beginAtZero:true}},
+    plugins:{legend:{position:'right',labels:{boxWidth:12,font:{size:11}}}}}
+});
+
+new Chart(document.getElementById('cKwRev'),{
+  type:'line',data:{labels:wks,datasets:kwSeriesR.map(s=>({
+    label:s.kw,data:s.data,borderColor:s.color,backgroundColor:s.color+'22',pointRadius:3,tension:0.3
+  }))},
+  options:{responsive:true,maintainAspectRatio:false,
+    scales:{y:{title:{display:true,text:'주간 매출(만원)'},beginAtZero:true}},
+    plugins:{legend:{position:'right',labels:{boxWidth:12,font:{size:11}}}}}
+});
+
+new Chart(document.getElementById('cBubble'),{
+  type:'bubble',
+  data:{datasets:[
+    {label:'브랜드',data:bubbleData.filter(d=>d.kwt==='브랜드').map(d=>({x:d.x,y:d.y,r:d.r,kw:d.kw,rev:d.rev})),backgroundColor:'rgba(155,89,182,0.6)'},
+    {label:'일반',data:bubbleData.filter(d=>d.kwt==='일반').map(d=>({x:d.x,y:d.y,r:d.r,kw:d.kw,rev:d.rev})),backgroundColor:'rgba(52,152,219,0.55)'},
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,
+    scales:{
+      x:{title:{display:true,text:'총 유입수'},beginAtZero:true},
+      y:{title:{display:true,text:'CVR (%)'},beginAtZero:true},
+    },
+    plugins:{legend:{position:'top'},tooltip:{callbacks:{label:ctx=>{
+      const d=ctx.raw;
+      return [d.kw,`유입 ${d.x.toLocaleString()} | CVR ${d.y}%`,`매출 ${(d.rev/10000).toFixed(0)}만원`];
+    }}}}}
+});
+
+new Chart(document.getElementById('cNewKw'),{
+  type:'bar',
+  data:{labels:wks,datasets:[
+    {label:'신규 키워드 수',data:wkNew,backgroundColor:'rgba(52,152,219,0.7)'},
+    {label:'총 활성 키워드 수',data:wkCnt,type:'line',borderColor:'#e74c3c',pointRadius:3,yAxisID:'y2',tension:0.3},
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,
+    scales:{
+      y:{title:{display:true,text:'신규 키워드 수'},beginAtZero:true},
+      y2:{position:'right',title:{display:true,text:'활성 키워드 수'},beginAtZero:true,grid:{drawOnChartArea:false}},
+    },plugins:{legend:{position:'top'}}}
+});
+</script>
+</body>
+</html>

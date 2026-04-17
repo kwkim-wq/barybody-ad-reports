@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>바리바디 광고 성과 리포트</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f7; min-height: 100vh; }
+
+  header {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    color: white;
+    padding: 40px 24px 32px;
+    text-align: center;
+  }
+  header h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+  header p { margin-top: 8px; color: #aaa; font-size: 14px; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+    max-width: 1100px;
+    margin: 32px auto;
+    padding: 0 20px 40px;
+  }
+
+  .card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    overflow: hidden;
+    transition: transform 0.15s, box-shadow 0.15s;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+  }
+
+  .card-badge {
+    height: 5px;
+  }
+
+  .card-body { padding: 20px; flex: 1; }
+  .card-category { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; color: #888; margin-bottom: 8px; }
+  .card-title { font-size: 16px; font-weight: 700; color: #1a1a2e; line-height: 1.4; }
+  .card-desc { margin-top: 8px; font-size: 13px; color: #666; line-height: 1.6; }
+  .card-footer { padding: 12px 20px; background: #fafafa; border-top: 1px solid #eee; font-size: 12px; color: #999; display: flex; align-items: center; gap: 6px; }
+  .card-footer svg { width: 13px; height: 13px; opacity: 0.5; }
+
+  .c1 { background: #ff6b6b; }
+  .c2 { background: #ffd93d; }
+  .c3 { background: #6bcb77; }
+  .c4 { background: #4d96ff; }
+  .c5 { background: #c77dff; }
+  .c6 { background: #ff9f43; }
+  .c7 { background: #48dbfb; }
+  .c8 { background: #ff6b9d; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>바리바디 광고 성과 리포트</h1>
+  <p>2026 Q1–Q2 · 매체별 성과 분석 대시보드</p>
+</header>
+
+<div class="grid">
+
+  <a class="card" href="EMS손목마사지기_주차별_광고성과.html">
+    <div class="card-badge c8"></div>
+    <div class="card-body">
+      <div class="card-category">EMS 손목마사지기</div>
+      <div class="card-title">주차별 광고 성과</div>
+      <div class="card-desc">메타(자사몰) · GFA · Advoost · 검색광고<br>3/1 ~ 4/12 주차별 비용·노출·클릭·구매·ROAS</div>
+    </div>
+    <div class="card-footer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      EMS손목마사지기_주차별_광고성과.html
+    </div>
+  </a>
+
+  <a class="card" href="키워드_주차별_성과.html">
+    <div class="card-badge c4"></div>
+    <div class="card-body">
+      <div class="card-category">검색광고 키워드</div>
+      <div class="card-title">키워드 주차별 성과</div>
+      <div class="card-desc">네이버 검색광고 키워드별 주차 성과 추이<br>노출·클릭·전환 시계열</div>
+    </div>
+    <div class="card-footer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      키워드_주차별_성과.html
+    </div>
+  </a>
+
+  <a class="card" href="키워드_분석_v3.html">
+    <div class="card-badge c3"></div>
+    <div class="card-body">
+      <div class="card-category">검색광고 키워드</div>
+      <div class="card-title">키워드 분석 v3</div>
+      <div class="card-desc">네이버 검색광고 키워드 성과 심층 분석<br>CPC·CTR·전환율 기반 효율 평가</div>
+    </div>
+    <div class="card-footer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      키워드_분석_v3.html
+    </div>
+  </a>
+
+  <a class="card" href="메타_검색광고_상관분석.html">
+    <div class="card-badge c5"></div>
+    <div class="card-body">
+      <div class="card-category">메타 × 검색광고</div>
+      <div class="card-title">메타 · 검색광고 상관 분석</div>
+      <div class="card-desc">메타 광고 노출·비용이 검색 클릭에 미치는 영향<br>상관계수·산점도 분석</div>
+    </div>
+    <div class="card-footer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      메타_검색광고_상관분석.html
+    </div>
+  </a>
+
+  <a class="card" href="메타_vs_검색광고_비교.html">
+    <div class="card-badge c6"></div>
+    <div class="card-body">
+      <div class="card-category">메타 × 검색광고</div>
+      <div class="card-title">메타 vs 검색광고 비교</div>
+      <div class="card-desc">두 채널 성과 나란히 비교<br>비용·ROAS·구매 효율 비교표</div>
+    </div>
+    <div class="card-footer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      메타_vs_검색광고_비교.html
+    </div>
+  </a>
+
+  <a class="card" href="릴렉스틱볼_메타_vs_스마트스토어.html">
+    <div class="card-badge c2"></div>
+    <div class="card-body">
+      <div class="card-category">릴렉스틱볼</div>
+      <div class="card-title">릴렉스틱볼 메타 vs 스마트스토어</div>
+      <div class="card-desc">메타 광고와 스마트스토어 매출 연동 분석<br>인크리멘탈 효과 파악</div>
+    </div>
+    <div class="card-footer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      릴렉스틱볼_메타_vs_스마트스토어.html
+    </div>
+  </a>
+
+  <a class="card" href="알수없음_메타비용_비교.html">
+    <div class="card-badge c1"></div>
+    <div class="card-body">
+      <div class="card-category">알 수 없음 채널</div>
+      <div class="card-title">알수없음 메타 비용 비교</div>
+      <div class="card-desc">메타 광고비 대비 알수없음 매출 패턴 비교<br>기여 경로 추적</div>
+    </div>
+    <div class="card-footer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      알수없음_메타비용_비교.html
+    </div>
+  </a>
+
+  <a class="card" href="알수없음_풀분석.html">
+    <div class="card-badge c7"></div>
+    <div class="card-body">
+      <div class="card-category">알 수 없음 채널</div>
+      <div class="card-title">알수없음 풀 분석</div>
+      <div class="card-desc">cafe24 알수없음 채널 전체 심층 분석<br>매출·추이·원인 종합 리포트</div>
+    </div>
+    <div class="card-footer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      알수없음_풀분석.html
+    </div>
+  </a>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>릴렉스틱볼 — 메타 광고비 vs 스마트스토어 매출</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;}
+body{background:#f0f2f5;padding:28px;}
+.title{font-size:22px;font-weight:700;color:#2c3e50;margin-bottom:4px;}
+.sub{font-size:13px;color:#888;margin-bottom:20px;}
+.kpi-row{display:flex;gap:12px;margin-bottom:20px;}
+.kpi{background:#fff;border-radius:10px;padding:14px 20px;text-align:center;border:1px solid #e1e4e8;flex:1;}
+.kpi .lbl{font-size:11px;color:#888;margin-bottom:4px;}
+.kpi .val{font-size:20px;font-weight:700;color:#2c3e50;}
+.card{background:#fff;border-radius:12px;padding:24px;border:1px solid #e1e4e8;}
+.chart-wrap{position:relative;height:420px;}
+</style>
+</head>
+<body>
+<div class="title">릴렉스틱볼 — 메타 광고비 vs 스마트스토어 매출</div>
+<div class="sub">기간: 2026.02.01 ~ 2026.04.15 | 일별 | 루피 에디션 제외 | 출처: meta_ads · product_channel_summary</div>
+
+<div class="kpi-row">
+  <div class="kpi"><div class="lbl">메타 광고비 합계</div><div class="val">2,280만원</div></div>
+  <div class="kpi"><div class="lbl">SS 매출 합계</div><div class="val">2,245만원</div></div>
+  <div class="kpi"><div class="lbl">ROAS (SS기준)</div><div class="val">0.98</div></div>
+  <div class="kpi"><div class="lbl">광고 집행일</div><div class="val">70일 / 74일</div></div>
+</div>
+
+<div class="card">
+  <div class="chart-wrap"><canvas id="chart"></canvas></div>
+</div>
+
+<script>
+const labels=["02-01", "02-02", "02-03", "02-04", "02-05", "02-06", "02-07", "02-08", "02-09", "02-10", "02-11", "02-12", "02-13", "02-14", "02-15", "02-16", "02-17", "02-18", "02-19", "02-20", "02-21", "02-22", "02-23", "02-24", "02-25", "02-26", "02-27", "02-28", "03-01", "03-02", "03-03", "03-04", "03-05", "03-06", "03-07", "03-08", "03-09", "03-10", "03-11", "03-12", "03-13", "03-14", "03-15", "03-16", "03-17", "03-18", "03-19", "03-20", "03-21", "03-22", "03-23", "03-24", "03-25", "03-26", "03-27", "03-28", "03-29", "03-30", "03-31", "04-01", "04-02", "04-03", "04-04", "04-05", "04-06", "04-07", "04-08", "04-09", "04-10", "04-11", "04-12", "04-13", "04-14", "04-15"];
+const meta=[41.8, 35.3, 31.8, 31.6, 36.1, 34.5, 34.3, 40.4, 34.9, 23.5, 10.1, 8.5, 7.3, 6.0, 7.5, 7.1, 4.3, 3.8, 0.8, 0.0, 0.0, 0.0, 2.2, 8.3, 9.9, 10.7, 11.4, 40.7, 35.9, 16.0, 12.5, 12.8, 18.7, 18.8, 25.0, 34.2, 29.5, 26.7, 28.8, 25.9, 20.3, 25.0, 32.7, 40.0, 30.9, 24.5, 26.6, 35.3, 37.8, 35.1, 32.0, 44.5, 75.5, 17.4, 0.0, 2.5, 3.0, 17.9, 55.2, 73.7, 50.5, 62.3, 61.6, 63.3, 71.1, 67.8, 66.9, 75.6, 68.3, 69.5, 72.6, 62.1, 47.3, 43.8];
+const ss=[21.6, 17.9, 18.9, 55.9, 23.9, 32.0, 35.4, 50.0, 34.7, 55.6, 47.5, 9.0, 26.5, 23.9, 6.0, 17.9, 20.4, 41.4, 6.0, 0.0, 3.0, 0.0, 11.4, 46.9, 34.4, 15.2, 29.2, 11.4, 28.1, 18.9, 3.8, 24.4, 7.6, 11.4, 18.9, 18.9, 18.9, 24.2, 17.9, 20.6, 35.7, 40.8, 1.1, 45.7, 31.8, 33.7, 49.7, 45.4, 17.9, 11.4, 18.4, 37.3, 18.9, 67.5, 29.2, 17.9, 69.5, 41.0, 35.7, 24.4, 21.6, 17.9, 20.6, 25.4, 52.1, 50.2, 52.6, 47.3, 63.5, 55.7, 66.8, 55.6, 63.6, 69.6];
+
+new Chart(document.getElementById('chart'), {
+  type: 'line',
+  data: {
+    labels: labels,
+    datasets: [
+      {label:'메타 광고비 (만원)', data:meta,
+       borderColor:'#9b59b6', backgroundColor:'rgba(155,89,182,0.07)',
+       pointRadius:2, pointHoverRadius:5, tension:0.3, borderWidth:2, fill:true, yAxisID:'y'},
+      {label:'SS 매출 (만원)', data:ss,
+       borderColor:'#3498db', backgroundColor:'rgba(52,152,219,0.07)',
+       pointRadius:2, pointHoverRadius:5, tension:0.3, borderWidth:2, fill:true, yAxisID:'y'},
+    ]
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    interaction:{mode:'index', intersect:false},
+    scales:{
+      x:{ticks:{maxTicksLimit:20, font:{size:11}}},
+      y:{beginAtZero:true, title:{display:true, text:'만원'}, ticks:{font:{size:11}}}
+    },
+    plugins:{
+      legend:{position:'top'},
+      tooltip:{callbacks:{label: ctx => ctx.dataset.label+': '+ctx.raw+'만원'}}
+    }
+  }
+});
+</script>
+</body>
+</html>
